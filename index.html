@@ -1,24 +1,121 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Odd Clocks · Tür 12</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Odd Clocks · Tür 12 · 24times26</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #e2e8f0;
-         font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  .logo { font-size: 72px; }
-  h1 { margin: 8px 0; }
-  p { max-width: 32rem; line-height: 1.5; color: #94a3b8; }
-  a { color: #fbbf24; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .clock { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; color:#fff; touch-action:none; }
+  .clock.on { display:flex; }
+  #cWord { background:radial-gradient(circle at 50% 30%, #312e81, #0f172a 75%); }
+  #cWord .phrase { font-size:clamp(26px, 6.5vw, 54px); font-weight:900; text-align:center; line-height:1.35; padding:0 20px; text-shadow:0 4px 18px rgba(0,0,0,.6); letter-spacing:.02em; }
+  #cWord .digits { margin-top:18px; font-size:20px; opacity:.65; font-variant-numeric:tabular-nums; }
+  #cColor { transition:background .6s linear; }
+  #cColor .digits { font-size:clamp(48px, 12vw, 96px); font-weight:900; font-variant-numeric:tabular-nums; text-shadow:0 4px 24px rgba(0,0,0,.45); }
+  #cColor .hint { font-size:15px; opacity:.75; margin-top:10px; }
+  #cSand { background:linear-gradient(180deg,#1c1917,#0c0a09); }
+  #sandWrap { position:relative; width:min(70vw, 260px); height:min(62vh, 480px); border:6px solid rgba(255,255,255,.55); border-radius:18px; overflow:hidden; }
+  #sandFill { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(180deg,#fbbf24,#b45309); transition:height 1s linear; }
+  #sandTime { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:clamp(34px,8vw,60px); font-weight:900; font-variant-numeric:tabular-nums; text-shadow:0 2px 10px rgba(0,0,0,.7); }
+  #cSand .hint { margin-top:14px; font-size:15px; opacity:.7; }
+  #dots { position:fixed; bottom:22px; left:0; right:0; display:flex; justify-content:center; gap:10px; z-index:5; }
+  #dots span { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.35); }
+  #dots span.on { background:#fbbf24; }
+  #topBtns { position:fixed; top:12px; right:12px; z-index:6; display:flex; gap:8px; }
+  #topBtns button { font:inherit; font-size:14px; font-weight:700; padding:9px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.35); color:#fff; cursor:pointer; }
 </style>
 </head>
 <body>
-<main>
-  <div class="logo">🕰️</div>
-  <h1>Odd Clocks</h1>
-  <p>Ungewöhnliche Uhren, darunter eine Wortuhr auf Schweizerdeutsch.</p>
-  <p>Tür 12 öffnet am 12. Dezember. · <a href="https://github.com/24times26/mng-overview">24times26</a></p>
-</main>
+<div class="clock on" id="cWord">
+  <div class="phrase" id="phrase">ES ISCH …</div>
+  <div class="digits" id="wordDigits"></div>
+</div>
+<div class="clock" id="cColor">
+  <div class="digits" id="colorTime">00:00</div>
+  <div class="hint">Die Farbe ist die Uhrzeit</div>
+</div>
+<div class="clock" id="cSand">
+  <div id="sandWrap"><div id="sandFill"></div><div id="sandTime">00:00</div></div>
+  <div class="hint">Eine Stunde als Sandbalken</div>
+</div>
+<div id="dots"><span class="on"></span><span></span><span></span></div>
+<div id="topBtns">
+  <button id="fsBtn">Vollbild</button>
+  <button id="wlBtn">Wake Lock</button>
+</div>
+<script>
+(() => {
+  const clocks = [document.getElementById('cWord'), document.getElementById('cColor'), document.getElementById('cSand')];
+  const dots = document.querySelectorAll('#dots span');
+  let idx = 0;
+
+  const HOURS = ['zwölfi', 'eis', 'zwöi', 'drü', 'vieri', 'füüfi', 'sächsi', 'sibni', 'achti', 'nüni', 'zääni', 'elfi'];
+  function wordClock(h, m) {
+    const hh = ((h % 12) + 12) % 12, next = (hh + 1) % 12;
+    const mm = Math.round(m / 5) * 5 % 60;
+    const H = a => HOURS[a];
+    if (mm === 0) return 'ES ISCH ' + H(hh).toUpperCase() + ' UHR';
+    if (mm === 30) return 'ES ISCH HALBI ' + H(next).toUpperCase();
+    if (mm === 15) return 'ES ISCH VIERTEL AB ' + H(hh).toUpperCase();
+    if (mm === 45) return 'ES ISCH VIERTEL VOR ' + H(next).toUpperCase();
+    if (mm === 25) return 'ES ISCH FÜÜF VOR HALBI ' + H(next).toUpperCase();
+    if (mm === 35) return 'ES ISCH FÜÜF AB HALBI ' + H(next).toUpperCase();
+    if (mm === 40) return 'ES ISCH ZWÄNZG AB HALBI ' + H(next).toUpperCase();
+    if (mm === 20) return 'ES ISCH ZWÄNZG AB ' + H(hh).toUpperCase();
+    if (mm === 50) return 'ES ISCH ZÄÄ VOR ' + H(next).toUpperCase();
+    if (mm === 10) return 'ES ISCH ZÄÄ AB ' + H(hh).toUpperCase();
+    if (mm === 55) return 'ES ISCH FÜÜF VOR ' + H(next).toUpperCase();
+    return 'ES ISCH FÜÜF AB ' + H(hh).toUpperCase();
+  }
+
+  function pad2(x) { return String(x).padStart(2, '0'); }
+  function tick() {
+    const d = new Date();
+    const h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+    document.getElementById('phrase').textContent = wordClock(h, m);
+    document.getElementById('wordDigits').textContent = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+    // Farbuhr: Stunde = Farbton, Minute = Sättigung, Sekunde = Helligkeit
+    const hue = (h % 12) * 30 + m / 2;
+    const sat = 45 + (m / 60) * 40;
+    const lig = 22 + (s / 60) * 18;
+    document.getElementById('cColor').style.background = 'hsl(' + hue + ',' + sat + '%,' + lig + '%)';
+    document.getElementById('colorTime').textContent = pad2(h) + ':' + pad2(m);
+    // Sanduhr: Balken füllt sich über die Stunde
+    document.getElementById('sandFill').style.height = ((m * 60 + s) / 3600 * 100) + '%';
+    document.getElementById('sandTime').textContent = pad2(h) + ':' + pad2(m);
+    // Dots aktualisieren
+    clocks.forEach((c, i) => c.classList.toggle('on', i === idx));
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  }
+  setInterval(tick, 1000); tick();
+
+  // Wischen wechselt die Uhr
+  let tx = 0, ty = 0;
+  window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) idx = (idx + (dx < 0 ? 1 : -1) + 3) % 3, tick();
+  }, { passive: true });
+  window.addEventListener('mousedown', e => { tx = e.clientX; ty = e.clientY; });
+  window.addEventListener('mouseup', e => {
+    const dx = e.clientX - tx;
+    if (Math.abs(dx) > 60) { idx = (idx + (dx < 0 ? 1 : -1) + 3) % 3; tick(); }
+  });
+
+  document.getElementById('fsBtn').onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  };
+  let wl = null;
+  document.getElementById('wlBtn').onclick = async () => {
+    try {
+      if (!wl) { wl = await navigator.wakeLock.request('screen'); document.getElementById('wlBtn').textContent = 'Wake Lock an'; }
+      else { await wl.release(); wl = null; document.getElementById('wlBtn').textContent = 'Wake Lock'; }
+    } catch (e) { document.getElementById('wlBtn').textContent = 'Wake Lock n/a'; }
+  };
+})();
+</script>
 </body>
 </html>

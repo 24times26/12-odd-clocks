@@ -6,9 +6,9 @@
 
 ## MVP / PoC
 
-- [ ] 3 Uhren: Mundart-Wortuhr («es isch viertel ab drü»), Farbuhr (Zeit → Farbe), Sanduhr-Strichuhr
-- [ ] Wischen wechselt die Uhr
-- [ ] Vollbild + Wake Lock
+- [x] 3 Uhren: Mundart-Wortuhr («es isch viertel ab drü»), Farbuhr (Zeit → Farbe), Sanduhr-Strichuhr
+- [x] Wischen wechselt die Uhr
+- [x] Vollbild + Wake Lock
 
 **Fertig, wenn** Drei Uhren laufen korrekt, die Wortuhr spricht Mundart.
 
@@ -33,8 +33,8 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 
 ## Log
 
-- Modell(e):
-- Aktive Prompting-Zeit:
-- Von Hand korrigiert:
-- Bester Prompt:
+- Modell(e): Vibe Code (mistral-large-4-0), umgesetzt auf Basis von PROMPT.md
+- Aktive Prompting-Zeit: 1 Session
+- Von Hand korrigiert: nein
+- Bester Prompt: PROMPT.md unverändert
 - Link: https://24times26.github.io/12-odd-clocks/
