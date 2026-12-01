@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Odd Clocks · Tür 12 · 24times26</title>
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -26,6 +26,27 @@
   #topBtns { position:fixed; top:12px; right:12px; z-index:6; display:flex; gap:8px; }
   #topBtns button { font:inherit; font-size:14px; font-weight:700; padding:9px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.35); color:#fff; cursor:pointer; }
 </style>
+<style>
+.clock { touch-action:pan-y; padding:3.5rem 1rem; }
+#cWord .digits,#cSand .hint,#cColor .hint { opacity:1; }
+#cColor .digits,#cColor .hint,#sandTime { background:#120f20; padding:.18em .45em; border-radius:12px; }
+#sandTime { inset:auto 50% 50% auto; transform:translate(50%,50%); }
+#topBtns { top:max(10px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); left:max(10px,env(safe-area-inset-left)); justify-content:end; flex-wrap:wrap; }
+#topBtns button { background:#120f20; }
+#topBtns button:active,#dots button:active { transform:scale(.96); }
+#dots { bottom:max(12px,env(safe-area-inset-bottom)); padding:0 12px; gap:2px; pointer-events:none; }
+#dots button { pointer-events:auto; border:0; border-radius:22px; background:#120f20; color:white; cursor:pointer; }
+#dots button::before { content:''; display:block; width:9px; height:9px; margin:auto; border-radius:100%; background:currentColor; }
+#dots button[aria-pressed=true] { color:#f9d183; }
+.quiet #dots,.quiet #fsBtn,.quiet #wlBtn { display:none; }
+#feedback { position:fixed; z-index:10; left:1rem; right:1rem; bottom:4rem; margin:0 auto; padding:.75rem; width:fit-content; max-width:calc(100% - 2rem); background:#120f20;color:white; border-radius:12px; }
+@media(prefers-reduced-motion:reduce) { #cColor,#sandFill { transition:none; } }
+</style>
+<style>
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+button:where(:not([disabled])) { min-height: 44px; min-width: 44px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+</style>
 </head>
 <body>
 <div class="clock on" id="cWord">
@@ -40,21 +61,28 @@
   <div id="sandWrap"><div id="sandFill"></div><div id="sandTime">00:00</div></div>
   <div class="hint">Eine Stunde als Sandbalken</div>
 </div>
-<div id="dots"><span class="on"></span><span></span><span></span></div>
+<nav id="dots" aria-label="Uhr wählen">
+  <button data-clock="0" aria-label="Wortuhr" aria-pressed="true"></button>
+  <button data-clock="1" aria-label="Farbuhr" aria-pressed="false"></button>
+  <button data-clock="2" aria-label="Sanduhr" aria-pressed="false"></button>
+</nav>
 <div id="topBtns">
   <button id="fsBtn">Vollbild</button>
-  <button id="wlBtn">Wake Lock</button>
+  <button id="wlBtn" aria-pressed="false">Bildschirm an</button>
+  <button id="hideBtn" aria-expanded="true" aria-label="Bedienung ausblenden">◐</button>
 </div>
+<p id="feedback" role="status" hidden></p>
 <script>
 (() => {
   const clocks = [document.getElementById('cWord'), document.getElementById('cColor'), document.getElementById('cSand')];
-  const dots = document.querySelectorAll('#dots span');
+  const dots = document.querySelectorAll('#dots button');
   let idx = 0;
 
   const HOURS = ['zwölfi', 'eis', 'zwöi', 'drü', 'vieri', 'füüfi', 'sächsi', 'sibni', 'achti', 'nüni', 'zääni', 'elfi'];
   function wordClock(h, m) {
-    const hh = ((h % 12) + 12) % 12, next = (hh + 1) % 12;
-    const mm = Math.round(m / 5) * 5 % 60;
+    const rounded = Math.round(m / 5) * 5;
+    const hh = (h + Math.floor(rounded / 60)) % 12, next = (hh + 1) % 12;
+    const mm = rounded % 60;
     const H = a => HOURS[a];
     if (mm === 0) return 'ES ISCH ' + H(hh).toUpperCase() + ' UHR';
     if (mm === 30) return 'ES ISCH HALBI ' + H(next).toUpperCase();
@@ -62,7 +90,7 @@
     if (mm === 45) return 'ES ISCH VIERTEL VOR ' + H(next).toUpperCase();
     if (mm === 25) return 'ES ISCH FÜÜF VOR HALBI ' + H(next).toUpperCase();
     if (mm === 35) return 'ES ISCH FÜÜF AB HALBI ' + H(next).toUpperCase();
-    if (mm === 40) return 'ES ISCH ZWÄNZG AB HALBI ' + H(next).toUpperCase();
+    if (mm === 40) return 'ES ISCH ZWÄNZG VOR ' + H(next).toUpperCase();
     if (mm === 20) return 'ES ISCH ZWÄNZG AB ' + H(hh).toUpperCase();
     if (mm === 50) return 'ES ISCH ZÄÄ VOR ' + H(next).toUpperCase();
     if (mm === 10) return 'ES ISCH ZÄÄ AB ' + H(hh).toUpperCase();
@@ -87,34 +115,70 @@
     document.getElementById('sandTime').textContent = pad2(h) + ':' + pad2(m);
     // Dots aktualisieren
     clocks.forEach((c, i) => c.classList.toggle('on', i === idx));
-    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    dots.forEach((d, i) => d.setAttribute('aria-pressed', String(i === idx)));
   }
   setInterval(tick, 1000); tick();
 
-  // Wischen wechselt die Uhr
-  let tx = 0, ty = 0;
-  window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-  window.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) idx = (idx + (dx < 0 ? 1 : -1) + 3) % 3, tick();
-  }, { passive: true });
-  window.addEventListener('mousedown', e => { tx = e.clientX; ty = e.clientY; });
-  window.addEventListener('mouseup', e => {
-    const dx = e.clientX - tx;
-    if (Math.abs(dx) > 60) { idx = (idx + (dx < 0 ? 1 : -1) + 3) % 3; tick(); }
+  function select(index) { idx = (index + clocks.length) % clocks.length; tick(); }
+  dots.forEach((dot, index) => dot.addEventListener('click', () => select(index)));
+  let gesture = null;
+  for (const clock of clocks) {
+    clock.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      gesture = { id:e.pointerId, x:e.clientX, y:e.clientY };
+      clock.setPointerCapture(e.pointerId);
+    });
+    clock.addEventListener('pointerup', e => {
+      if (gesture?.id !== e.pointerId) return;
+      const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+      gesture = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) select(idx + (dx < 0 ? 1 : -1));
+    });
+    clock.addEventListener('lostpointercapture', e => { if (gesture?.id === e.pointerId) gesture = null; });
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') select(idx + 1);
+    if (e.key === 'ArrowLeft') select(idx - 1);
   });
-
-  document.getElementById('fsBtn').onclick = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => {});
+  const fs = document.getElementById('fsBtn'), wake = document.getElementById('wlBtn');
+  const feedback = document.getElementById('feedback'), hide = document.getElementById('hideBtn');
+  function message(text) { feedback.hidden = !text; feedback.textContent = text; }
+  hide.onclick = () => {
+    const hidden = document.body.classList.toggle('quiet');
+    hide.setAttribute('aria-expanded', String(!hidden));
+    hide.setAttribute('aria-label', hidden ? 'Bedienung einblenden' : 'Bedienung ausblenden');
+    if (hidden) message('');
   };
-  let wl = null;
-  document.getElementById('wlBtn').onclick = async () => {
+  fs.onclick = async () => {
+    message('');
     try {
-      if (!wl) { wl = await navigator.wakeLock.request('screen'); document.getElementById('wlBtn').textContent = 'Wake Lock an'; }
-      else { await wl.release(); wl = null; document.getElementById('wlBtn').textContent = 'Wake Lock'; }
-    } catch (e) { document.getElementById('wlBtn').textContent = 'Wake Lock n/a'; }
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      else message('Dieser Browser bietet kein Vollbild für diese Web-App.');
+    } catch { message('Vollbild konnte nicht aktiviert werden.'); }
   };
+  document.addEventListener('fullscreenchange', () => { fs.textContent = document.fullscreenElement ? 'Vollbild verlassen' : 'Vollbild'; });
+  let lock = null, wantsLock = false, pending = false;
+  function renderLock() { wake.setAttribute('aria-pressed', String(wantsLock)); wake.textContent = wantsLock ? 'Bildschirm bleibt an' : 'Bildschirm an'; }
+  async function keepAwake() {
+    if (!wantsLock || lock || pending || document.hidden) return;
+    pending = true;
+    try {
+      lock = await navigator.wakeLock.request('screen');
+      const current = lock;
+      current.addEventListener('release', () => { if (lock === current) lock = null; });
+      if (!wantsLock) await current.release();
+    } catch { wantsLock = false; renderLock(); message('Die automatische Bildschirmsperre lässt sich hier nicht verhindern.'); }
+    finally { pending = false; }
+  }
+  wake.onclick = async () => {
+    message('');
+    wantsLock = !wantsLock;
+    renderLock();
+    if (wantsLock) await keepAwake();
+    else if (lock) await lock.release().catch(() => {});
+  };
+  document.addEventListener('visibilitychange', keepAwake);
 })();
 </script>
 </body>
