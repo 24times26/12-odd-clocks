@@ -197,6 +197,14 @@ let manualAligned=false,heading=null,compassEnabled=false,compassPending=false,c
 const compassNames=['N','NO','O','SO','S','SW','W','NW'];
 const cardinal=a=>compassNames[Math.round(mod(a,360)/45)%8];
 const formatAngle=a=>Math.round(a*10)/10+'°';
+const ringLetters=[];
+for(let i=0;i<36;i++)line($('solarTicks'),i*10,145,i%9===0?150:148,{stroke:'currentColor','stroke-opacity':i%9===0?.8:.25,'stroke-width':i%9===0?1.6:.75});
+for(let i=0;i<8;i++)ringLetters.push([i*45,label($('solarTicks'),i*45,156,compassNames[i],{'font-size':i%2===0?10:7,'font-weight':i%2===0?700:400})]);
+function applyRing(){
+  const top=compassEnabled&&heading!==null?heading:orientation(locationState.lat).equator;
+  $('solarTicks').setAttribute('transform',`rotate(${-top} 170 170)`);
+  for(const [a,t] of ringLetters){const [x,y]=polar(a,156);t.setAttribute('transform',`rotate(${top} ${x} ${y})`);}
+}
 function updateSolar(d){
   const {lat,lon,name}=locationState,s=solarPosition(d,lat,lon),o=orientation(lat);
   night=s.alt<=0;document.body.classList.toggle('night',night);
@@ -210,9 +218,9 @@ function updateSolar(d){
   const hasCompass=compassEnabled&&heading!==null,delta=hasCompass?mod(o.equator-heading+180,360)-180:0;
   // Die Uhrzeit ist nur lesbar, wenn das Gerät ausgerichtet ist (Kompass ±8° oder manuell bestätigt).
   const aligned=hasCompass?Math.abs(delta)<8:manualAligned;
-  $('solarTicks').replaceChildren();
-  for(let i=0;i<36;i++)line($('solarTicks'),i*10,145,i%9===0?150:148,{stroke:'currentColor','stroke-opacity':i%9===0?.8:.25,'stroke-width':i%9===0?1.6:.75});
-  for(let i=0;i<8;i++)label($('solarTicks'),rel(i*45),156,compassNames[i],{fill:i%4===0?'var(--accent)':'currentColor','font-size':i%2===0?10:7,'font-weight':i%2===0?700:400});
+  // Der Kompassring dreht sich mit dem Gerät (Norden bleibt real Norden). Die Equator-Richtung wird grün, sobald sie oben liegt.
+  for(const [a,t] of ringLetters)t.setAttribute('fill',a%90===0?(a===o.equator&&aligned?'#7cf29a':'var(--accent)'):'currentColor');
+  applyRing();
   $('dialHours').replaceChildren();
   // Solar-hour markings refer to true local solar time, not the civil time zone.
   for(let h=4;h<=20;h++){const a=hourBearing(lat,h);if(a===null)break;line($('dialHours'),rel(a),113,124,{'stroke-opacity':.45,'stroke-width':1});if(aligned&&h%2===0)label($('dialHours'),rel(a),106,pad(h),{'font-size':8,stroke:'none',opacity:.8});}
@@ -295,7 +303,7 @@ $('locationForm').onsubmit=e=>{e.preventDefault();const lat=$('lat').valueAsNumb
 let gpsBusy=false;
 $('gpsBtn').onclick=()=>{if(gpsBusy)return;if(!navigator.geolocation){$('locationError').textContent='GPS ist nicht verfügbar. Gib Koordinaten ein.';return;}const generation=++gpsGeneration;gpsBusy=true;$('gpsBtn').disabled=true;$('locationError').textContent='Standort wird ermittelt …';
 navigator.geolocation.getCurrentPosition(p=>{gpsBusy=false;$('gpsBtn').disabled=false;if(generation!==gpsGeneration)return;setLocation(p.coords.latitude,p.coords.longitude,'GPS-Standort');$('locationDialog').close();},err=>{gpsBusy=false;$('gpsBtn').disabled=false;if(generation!==gpsGeneration)return;$('locationError').textContent=err.code===1?'Standort verweigert. Gib die Koordinaten manuell ein.':'Standort nicht verfügbar. Erneut versuchen oder Koordinaten eingeben.';},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});};
-function setHeading(value,source){if(!compassEnabled||!Number.isFinite(value))return;heading=mod(value+(screen.orientation?.angle??window.orientation??0),360);compassSource=source;clearTimeout(sensorTimer);}
+function setHeading(value,source){if(!compassEnabled||!Number.isFinite(value))return;heading=mod(value+(screen.orientation?.angle??window.orientation??0),360);compassSource=source;clearTimeout(sensorTimer);applyRing();}
 function compassEvent(e){if(Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0)setHeading(e.webkitCompassHeading,'Magnetkompass (ca.)');else if((e.absolute||e.type==='deviceorientationabsolute')&&Number.isFinite(e.alpha))setHeading(360-e.alpha,'Gerätekompass (ca.)');}
 function stopCompass(){compassEnabled=false;heading=null;clearTimeout(sensorTimer);window.removeEventListener('deviceorientationabsolute',compassEvent);window.removeEventListener('deviceorientation',compassEvent);$('compassBtn').setAttribute('aria-pressed','false');lastSolar=0;}
 $('alignBtn').onclick=()=>{manualAligned=!manualAligned;$('alignBtn').setAttribute('aria-pressed',String(manualAligned));lastSolar=0;tick();};
