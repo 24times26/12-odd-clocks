@@ -81,14 +81,14 @@ svg text{font-family:system-ui,sans-serif;user-select:none}
 <section class="clock" id="cSun" hidden aria-label="Sonnenuhr">
 <div><p class="eyebrow">03 / Solarium</p><h1 id="sunTitle">Die Sonnenuhr</h1><p class="sub" id="locationLabel">Beispielstandort Zürich</p></div>
 <svg id="solarDial" class="figure" viewBox="0 -30 340 370" role="img" aria-label="Sonnenstand und Schatten in einem Himmelsrichtungs-Zifferblatt">
-<defs><radialGradient id="solarFace"><stop stop-color="#34515c"/><stop offset="1" stop-color="#101d24"/></radialGradient><radialGradient id="nightFace"><stop stop-color="#1e402c"/><stop offset="1" stop-color="#071b10"/></radialGradient><radialGradient id="sunGlow"><stop stop-color="#fff5c4"/><stop offset=".32" stop-color="#ffd276"/><stop offset="1" stop-color="#ffd276" stop-opacity="0"/></radialGradient><linearGradient id="shadowColor"><stop stop-color="#0a1118" stop-opacity=".9"/><stop offset="1" stop-color="#0a1118" stop-opacity=".5"/></linearGradient><filter id="beamGlow"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="solarClip"><circle cx="170" cy="170" r="143"/></clipPath></defs>
+<defs><radialGradient id="solarFace"><stop stop-color="#34515c"/><stop offset="1" stop-color="#101d24"/></radialGradient><radialGradient id="nightFace"><stop stop-color="#1e402c"/><stop offset="1" stop-color="#071b10"/></radialGradient><radialGradient id="sunGlow"><stop stop-color="#fff5c4"/><stop offset=".32" stop-color="#ffd276"/><stop offset="1" stop-color="#ffd276" stop-opacity="0"/></radialGradient><linearGradient id="shadowColor"><stop stop-color="#0a1118" stop-opacity=".9"/><stop offset="1" stop-color="#0a1118" stop-opacity=".5"/></linearGradient><filter id="beamGlow"><feGaussianBlur stdDeviation="3"/></filter><filter id="softShadow" filterUnits="userSpaceOnUse" x="-20" y="-40" width="380" height="400"><feGaussianBlur stdDeviation="1.7"/></filter><clipPath id="solarClip"><circle cx="170" cy="170" r="143"/></clipPath></defs>
 <circle cx="170" cy="170" r="165" fill="#091518" stroke="currentColor" stroke-opacity=".25"/><circle id="solarBg" cx="170" cy="170" r="145" fill="url(#solarFace)" stroke="currentColor" stroke-opacity=".45"/>
 <g id="solarGrid" fill="none" stroke="currentColor" stroke-opacity=".16"><circle cx="170" cy="170" r="98"/><circle cx="170" cy="170" r="49"/><path d="M170 25 V315 M25 170 H315"/></g>
 <g id="solarTicks"></g>
 <g id="dialHours" stroke="currentColor" fill="currentColor"></g>
 <g clip-path="url(#solarClip)">
-<g id="dayArt"><path id="shadow" fill="url(#shadowColor)"/><line id="sunRay" stroke="#f5cb7b" stroke-opacity=".5" stroke-dasharray="3 5"/><g id="sunMark"><circle r="24" fill="url(#sunGlow)"/><circle r="7.5" fill="#ffe29b" stroke="#fff7ca" stroke-width="1.5"/></g></g>
-<g id="nightArt" hidden><path id="beamWide" fill="#81fc9c" opacity=".35" filter="url(#beamGlow)"/><path id="beam" fill="#88f7a4" opacity=".65"/><line id="nightRay" stroke="#c3ffc2" stroke-dasharray="3 5" stroke-width="1.5"/><circle id="nightDot" r="4.5" fill="#c1ffad"/></g>
+<g id="dayArt"><path id="shadow" fill="#04080c" fill-opacity=".66" filter="url(#softShadow)"/><line id="sunRay" stroke="#f5cb7b" stroke-opacity=".5" stroke-dasharray="3 5"/><g id="sunMark"><circle r="24" fill="url(#sunGlow)"/><circle r="7.5" fill="#ffe29b" stroke="#fff7ca" stroke-width="1.5"/></g></g>
+<g id="nightArt" hidden><path id="beamWide" fill="#81fc9c" opacity=".35" filter="url(#beamGlow)"/><path id="beam" fill="#88f7a4" opacity=".6" filter="url(#softShadow)"/><line id="nightRay" stroke="#c3ffc2" stroke-dasharray="3 5" stroke-width="1.5"/><circle id="nightDot" r="4.5" fill="#c1ffad"/></g>
 <line id="gnomon" x1="170" y1="170" stroke="#dbc38a" stroke-width="5" stroke-linecap="round"/><circle id="gnomonTip" r="4" fill="#fff1c4"/><circle cx="170" cy="170" r="3.5" fill="#e8cd92"/>
 </g>
 
@@ -202,6 +202,8 @@ function renderSand(i,f,remaining,seconds){
   $('stream'+i).setAttribute('d',`M75 118V${Math.max(121,down-peak)}`);$('stream'+i).setAttribute('stroke-dashoffset',String(-seconds*9));
   $('remain'+i).textContent=formatDuration(remaining);$('progress'+i).textContent=Math.floor(f*100)+' % vergangen';
 }
+function shadowShape(angle,len,w0,w1){const a=rad(angle),dx=Math.sin(a),dy=-Math.cos(a),nx=-dy,ny=dx,f=n=>n.toFixed(2);
+  return `M${f(170-nx*w0)} ${f(170-ny*w0)} L${f(170+nx*w0)} ${f(170+ny*w0)} L${f(170+dx*len+nx*w1)} ${f(170+dy*len+ny*w1)} L${f(170+dx*len-nx*w1)} ${f(170+dy*len-ny*w1)}Z`;}
 const defaultLocation={lat:47.3769,lon:8.5417,name:'Zürich · Beispielstandort'};
 let locationState=defaultLocation;
 try{const saved=JSON.parse(localStorage.getItem('oddClocksLocationV1'));if(saved&&Number.isFinite(saved.lat)&&Math.abs(saved.lat)<=90&&Number.isFinite(saved.lon)&&Math.abs(saved.lon)<=180)locationState={lat:saved.lat,lon:saved.lon,name:typeof saved.name==='string'?saved.name.slice(0,60):'Eigener Standort'};}catch{}
@@ -213,7 +215,7 @@ const ringLetters=[];
 for(let i=0;i<36;i++)line($('solarTicks'),i*10,145,i%9===0?150:148,{stroke:'currentColor','stroke-opacity':i%9===0?.8:.25,'stroke-width':i%9===0?1.6:.75});
 for(let i=0;i<8;i++)ringLetters.push([i*45,label($('solarTicks'),i*45,156,compassNames[i],{'font-size':i%2===0?10:7,'font-weight':i%2===0?700:400})]);
 function applyRing(){
-  const top=compassEnabled&&heading!==null?heading:orientation(locationState.lat).equator;
+  const top=compassEnabled&&heading!==null?heading:0;
   $('solarTicks').setAttribute('transform',`rotate(${-top} 170 170)`);
   for(const [a,t] of ringLetters){const [x,y]=polar(a,156);t.setAttribute('transform',`rotate(${top} ${x} ${y})`);}
 }
@@ -223,25 +225,23 @@ function updateSolar(d){
   $('solarBg').setAttribute('fill',night?'url(#nightFace)':'url(#solarFace)');$('dayArt').toggleAttribute('hidden',night);$('nightArt').toggleAttribute('hidden',!night);
   $('sunTitle').textContent=night?'Die Uhr der Nacht':'Die Sonnenuhr';
   $('locationLabel').textContent=name+' · '+Math.abs(lat).toFixed(2)+'° '+(lat>=0?'N':'S')+' · '+Math.abs(lon).toFixed(2)+'° '+(lon>=0?'O':'W');
-  const hasCompass=compassEnabled&&heading!==null,delta=hasCompass?mod(o.equator-heading+180,360)-180:0;
-  // Das Zifferblatt ist fest am Gerät: 12:00 (Süden, auf der Südhalbkugel Norden) liegt immer oben.
+  const hasCompass=compassEnabled&&heading!==null,delta=hasCompass?mod(0-heading+180,360)-180:0;
+  // Das Zifferblatt ist fest am Gerät und wird nach Norden ausgerichtet (N auf N), auf beiden Halbkugeln.
   // Nur der Kompassring dreht sich mit dem Gerät, Schatten und Strahl zeigen in ihre echte Richtung.
-  const top=hasCompass?heading:o.equator;
-  const relW=a=>mod(a-top,360),relD=a=>mod(a-o.equator,360);
-  const sh=shadowVector(lat,s.alt,s.az,33,mod(top+o.pole-o.equator,360));
+  const top=hasCompass?heading:0;
+  const relW=a=>mod(a-top,360),relD=a=>mod(a,360);
+  const sh=shadowVector(lat,s.alt,s.az,33,mod(top+o.pole,360));
   // Die Sonnenzeit wird nur angezeigt, wenn das Gerät ausgerichtet ist (Kompass ±8° oder manuell bestätigt).
   const aligned=hasCompass?Math.abs(delta)<8:manualAligned;
-  const L=o.north?'S':'N';
+  const L='N';
   $('alignLetter').textContent=L;for(const id of ['alignLetter','alignTri'])$(id).setAttribute('fill',aligned?'#7cf29a':'var(--accent)');
   // Der Kompassring dreht sich mit dem Gerät (Norden bleibt real Norden). Die Equator-Richtung wird grün, sobald sie oben liegt.
-  for(const [a,t] of ringLetters)t.setAttribute('fill',a%90===0?(a===o.equator&&aligned?'#7cf29a':'var(--accent)'):'currentColor');
+  for(const [a,t] of ringLetters)t.setAttribute('fill',a%90===0?(a===0&&aligned?'#7cf29a':'var(--accent)'):'currentColor');
   applyRing();
   $('dialHours').replaceChildren();
   // Solar-hour markings refer to true local solar time, not the civil time zone.
-  // Tag: Die Stundenmarken liegen auf der Sonnenseite (gegenüber dem Schatten): 12 oben, Vormittag auf der Ostseite, Nachmittag auf der Westseite.
-  // Nacht: Die Marken (18 bis 6 Uhr) liegen auf der Schattenseite, der grüne Strahl zeigt in Schattenrichtung. Die 24 liegt dann oben (Süden).
-  const nightFrame=s.alt<=0;
-  for(let h=nightFrame?17:4;h<=(nightFrame?31:20);h++){const a=hourBearing(lat,h);if(a===null)break;const ang=relD(nightFrame?a:a+180),key=h===12||h===24;line($('dialHours'),ang,113,124,{'stroke-opacity':key?.9:.45,'stroke-width':key?2:1});if(h%2===0)label($('dialHours'),ang,106,h===24?'24':pad(h%24),{'font-size':key?10:8,'font-weight':key?700:400,stroke:'none',opacity:.9});}
+  // Alle 24 Stunden sind immer sichtbar, auf der Schattenseite: Nordhalbkugel: 12 im Norden (oben), 24 im Süden (unten). Südhalbkugel umgekehrt: 12 im Süden, 24 im Norden.
+  for(let h=0;h<24;h++){const a=hourBearing(lat,h);if(a===null)break;const ang=relD(a),key=h===0||h===12;line($('dialHours'),ang,113,124,{'stroke-opacity':key?.9:.5,'stroke-width':key?2:1});label($('dialHours'),ang,105,h===0?'24':pad(h),{'font-size':key?10:8,'font-weight':key?700:400,stroke:'none',opacity:.95});}
   const tipR=o.vertical?0:33*Math.cos(rad(Math.abs(lat))),[tx,ty]=polar(relD(o.pole),tipR);
   $('gnomon').setAttribute('x2',tx);$('gnomon').setAttribute('y2',ty);$('gnomonTip').setAttribute('cx',tx);$('gnomonTip').setAttribute('cy',ty);
   // Sonne, Stab und Schatten liegen auf einer Geraden durch den Stabfuss. Der Strahl endet auf der Sonnenseite an der Stundenmarke.
@@ -249,25 +249,25 @@ function updateSolar(d){
   const sunAngle=sh?relW(shadowBearing+180):relW(s.az);
   const dSun=clamp((90-s.alt)/90,0,1)*139,[sx,sy]=polar(sunAngle,dSun);
   $('sunMark').setAttribute('transform',`translate(${sx} ${sy})`);
-  const [rx,ry]=sh?polar(relW(shadowBearing),Math.hypot(sh.east,sh.north)):[tx,ty],[qx,qy]=polar(sunAngle,Math.max(dSun,124));
+  const [rx,ry]=polar(sh?relW(shadowBearing):sunAngle+180,sh?Math.max(Math.hypot(sh.east,sh.north),124):124),[qx,qy]=[sx,sy];
   for(const [k,v] of Object.entries({x1:rx,y1:ry,x2:qx,y2:qy}))$('sunRay').setAttribute(k,v);
   if(sh){
-    const length=Math.hypot(sh.east,sh.north),a=shadowBearing,rel=relW,[ex,ey]=polar(rel(a),Math.min(142,length));
-    const [bx,by]=polar(rel(a)+90,4),[cx,cy]=polar(rel(a)-90,4);
-    $('shadow').setAttribute('d',`M${bx} ${by} L${cx} ${cy} L${ex} ${ey}Z`);
+    const length=Math.hypot(sh.east,sh.north),a=shadowBearing,len=Math.min(142,length);
+    // Weicher Schatten: schmal am Stabfuss, zur Spitze hin breiter und unschärfer (Halbschatten).
+    $('shadow').setAttribute('d',shadowShape(relW(a),len,3.2,3.2+len*.06));
     $('shadowDetail').textContent='Schatten '+cardinal(a)+' · '+(length/sh.height).toFixed(1)+' × Stabhöhe'+(length>142?' (am Rand begrenzt)':'')+'.';
   }else{
-    const a=relW(hourBearing(lat,s.solarHour)??mod(s.az+180,360)),[ex,ey]=polar(a,141),[ax,ay]=polar(a-5,141),[bx,by]=polar(a+5,141);
-    const beam=`M170 170 L${ax} ${ay} L${bx} ${by}Z`;$('beam').setAttribute('d',beam);$('beamWide').setAttribute('d',beam);
+    const a=relW(hourBearing(lat,s.solarHour)??mod(s.az+180,360)),[ex,ey]=polar(a,141);
+    const beam=shadowShape(a,141,3.2,12);$('beam').setAttribute('d',beam);$('beamWide').setAttribute('d',beam);
     for(const [k,v] of Object.entries({x1:170,y1:170,x2:ex,y2:ey}))$('nightRay').setAttribute(k,v);
     $('nightDot').setAttribute('cx',ex);$('nightDot').setAttribute('cy',ey);
-    $('shadowDetail').textContent='Nachtmodus: grüner Strahl in Schattenrichtung (kein echter Schatten, die Sonne steht unter dem Horizont). Die 24 liegt im '+(o.north?'Süden':'Norden')+'.';
+    $('shadowDetail').textContent='Nachtmodus: grüner Strahl = Schattenrichtung (kein echter Schatten, die Sonne steht unter dem Horizont). 12 liegt im '+(o.north?'Norden':'Süden')+', 24 im '+(o.north?'Süden':'Norden')+'.';
   }
   $('altValue').textContent=formatAngle(s.alt);$('azValue').textContent=mod(Math.round(s.az),360)+'° '+cardinal(s.az);
   $('solarTime').textContent=aligned?pad(s.solarHour)+':'+pad(Math.floor(s.solarHour%1*60)):'–';
-  $('orientText').textContent=(o.north?'Nordhalbkugel':'Südhalbkugel')+' · Oberkante nach '+(o.north?'Süden':'Norden');
+  $('orientText').textContent=(o.north?'Nordhalbkugel':'Südhalbkugel')+' · Oberkante immer nach Norden';
   $('orientDetail').textContent=o.vertical?'Äquatornähe: senkrechter Schattenstab.': 'Polstab nach geografisch '+(o.north?'Nord':'Süd')+' · Neigung '+Math.abs(lat).toFixed(1)+'° über dem Horizont.';
-  const side=o.north?'Süden':'Norden';
+  const side='Norden';
   if(hasCompass)$('compassStatus').textContent=aligned?'✓ '+L+' auf '+L+' · Sonnenzeit lesbar · '+compassSource:L+' auf '+L+' drehen: noch '+Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' · '+compassSource;
   else if(compassEnabled)$('compassStatus').textContent='Warte auf Kompassdaten …';
   else $('compassStatus').textContent=manualAligned?'✓ Manuell ausgerichtet · Sonnenzeit lesbar':'Handy so legen, dass die Oberkante nach '+side+' zeigt ('+L+' auf '+L+'). Kompass nutzen oder «Ausgerichtet» tippen.';
