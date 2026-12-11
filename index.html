@@ -238,8 +238,10 @@ function updateSolar(d){
   applyRing();
   $('dialHours').replaceChildren();
   // Solar-hour markings refer to true local solar time, not the civil time zone.
-  // Die Stundenmarken liegen auf der Sonnenseite (gegenüber dem Schatten): 12 oben, Vormittag auf der Ostseite, Nachmittag auf der Westseite.
-  for(let h=4;h<=20;h++){const a=hourBearing(lat,h);if(a===null)break;const ang=relD(a+180);line($('dialHours'),ang,113,124,{'stroke-opacity':h===12?.9:.45,'stroke-width':h===12?2:1});if(h%2===0)label($('dialHours'),ang,106,pad(h),{'font-size':h===12?10:8,'font-weight':h===12?700:400,stroke:'none',opacity:.9});}
+  // Tag: Die Stundenmarken liegen auf der Sonnenseite (gegenüber dem Schatten): 12 oben, Vormittag auf der Ostseite, Nachmittag auf der Westseite.
+  // Nacht: Die Marken (18 bis 6 Uhr) liegen auf der Schattenseite, der grüne Strahl zeigt in Schattenrichtung. Die 24 liegt dann oben (Süden).
+  const nightFrame=s.alt<=0;
+  for(let h=nightFrame?17:4;h<=(nightFrame?31:20);h++){const a=hourBearing(lat,h);if(a===null)break;const ang=relD(nightFrame?a:a+180),key=h===12||h===24;line($('dialHours'),ang,113,124,{'stroke-opacity':key?.9:.45,'stroke-width':key?2:1});if(h%2===0)label($('dialHours'),ang,106,h===24?'24':pad(h%24),{'font-size':key?10:8,'font-weight':key?700:400,stroke:'none',opacity:.9});}
   const tipR=o.vertical?0:33*Math.cos(rad(Math.abs(lat))),[tx,ty]=polar(relD(o.pole),tipR);
   $('gnomon').setAttribute('x2',tx);$('gnomon').setAttribute('y2',ty);$('gnomonTip').setAttribute('cx',tx);$('gnomonTip').setAttribute('cy',ty);
   // Sonne, Stab und Schatten liegen auf einer Geraden durch den Stabfuss. Der Strahl endet auf der Sonnenseite an der Stundenmarke.
@@ -255,11 +257,11 @@ function updateSolar(d){
     $('shadow').setAttribute('d',`M${bx} ${by} L${cx} ${cy} L${ex} ${ey}Z`);
     $('shadowDetail').textContent='Schatten '+cardinal(a)+' · '+(length/sh.height).toFixed(1)+' × Stabhöhe'+(length>142?' (am Rand begrenzt)':'')+'.';
   }else{
-    const a=relW(s.az),[ex,ey]=polar(a,141),[ax,ay]=polar(a-5,141),[bx,by]=polar(a+5,141);
+    const a=relW(hourBearing(lat,s.solarHour)??mod(s.az+180,360)),[ex,ey]=polar(a,141),[ax,ay]=polar(a-5,141),[bx,by]=polar(a+5,141);
     const beam=`M170 170 L${ax} ${ay} L${bx} ${by}Z`;$('beam').setAttribute('d',beam);$('beamWide').setAttribute('d',beam);
     for(const [k,v] of Object.entries({x1:170,y1:170,x2:ex,y2:ey}))$('nightRay').setAttribute(k,v);
     $('nightDot').setAttribute('cx',ex);$('nightDot').setAttribute('cy',ey);
-    $('shadowDetail').textContent='Nachtmodus: grüner Richtungsstrahl zur Sonne unter dem Horizont (kein echter Schatten).';
+    $('shadowDetail').textContent='Nachtmodus: grüner Strahl in Schattenrichtung (kein echter Schatten, die Sonne steht unter dem Horizont). Die 24 liegt im '+(o.north?'Süden':'Norden')+'.';
   }
   $('altValue').textContent=formatAngle(s.alt);$('azValue').textContent=mod(Math.round(s.az),360)+'° '+cardinal(s.az);
   $('solarTime').textContent=aligned?pad(s.solarHour)+':'+pad(Math.floor(s.solarHour%1*60)):'–';
