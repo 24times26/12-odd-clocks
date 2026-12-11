@@ -4,8 +4,8 @@ import vm from 'node:vm';
 const source=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const block=source.split('/* MATH-START */')[1].split('/* MATH-END */')[0];
 const ctx=vm.createContext({Date,Math});
-vm.runInContext(block+';globalThis.api={timeParts,decimalTime,solarPosition,orientation,shadowVector,hourBearing}',ctx);
-const {timeParts,decimalTime,solarPosition,orientation,shadowVector,hourBearing}=ctx.api;
+vm.runInContext(block+';globalThis.api={timeParts,decimalTime,solarPosition,orientation,shadowVector,hourBearing,decimalCalendar}',ctx);
+const {timeParts,decimalTime,solarPosition,orientation,shadowVector,hourBearing,decimalCalendar}=ctx.api;
 function near(a,b,t=0.001){assert.ok(Math.abs(a-b)<t,`${a} vs ${b}`);}
 assert.equal(decimalTime(0),'00:00:00');assert.equal(decimalTime(12),'05:00:00');assert.equal(decimalTime(18),'07:50:00');assert.equal(decimalTime(23.99999),'09:99:99');
 const midday=timeParts(new Date(2026,11,10,12));near(midday.hour,12);near(midday.day,.5);near(midday.remainingDay,43200);
@@ -23,4 +23,9 @@ for(const lat of [-90,-35,0,47,90])for(const lon of [-180,0,180]){const x=solarP
 for(const lat of [-35,47])for(const hour of [6,9,12,15,18]){
   const sun=solarPosition(new Date(Date.UTC(2026,2,20,hour)),lat,0);if(sun.alt>0){const sh=shadowVector(lat,sun.alt,sun.az);const actual=(Math.atan2(sh.east,sh.north)*180/Math.PI+360)%360;const expected=hourBearing(lat,sun.solarHour);near(((actual-expected+540)%360)-180,0,.0001);}
 }
-console.log('OK: Dezimalzeit, Tageswechsel, Sommer/Winter-Sonnenstand, Nord/Süd, Schatten/solare Stundenlinien, Pole');
+const c1=decimalCalendar(new Date(2026,11,11,22,57));assert.deepEqual([c1.year,c1.month,c1.week,c1.day,c1.extra],[2026,10,4,5,0]);
+const c2=decimalCalendar(new Date(2026,11,21,0,0));assert.deepEqual([c2.year,c2.month,c2.week,c2.day,c2.dayOfYear],[2027,1,1,1,1]);
+const c3=decimalCalendar(new Date(2026,11,20,23,59));assert.deepEqual([c3.year,c3.extra,c3.extraTotal],[2026,5,5]);
+const c4=decimalCalendar(new Date(2028,11,20,12));assert.deepEqual([c4.extra,c4.extraTotal,c4.length],[6,6,366]);
+const c5=decimalCalendar(new Date(2027,5,1));assert.deepEqual([c5.month,c5.week,c5.day],[5,3,1]);
+console.log('OK: Dezimalkalender, Dezimalzeit, Tageswechsel, Sommer/Winter-Sonnenstand, Nord/Süd, Schatten/solare Stundenlinien, Pole');

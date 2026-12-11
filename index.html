@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111b21">
-<title>Odd Clocks · Drei Arten, Zeit zu sehen</title>
+<title>Odd Clocks · Vier Arten, Zeit zu sehen</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark;--bg:#10191e;--ink:#f2eee3;--muted:#b2bab9;--accent:#daba82;--line:#ffffff24;--panel:#ffffff0b}
 body{margin:0;background:var(--bg);color:var(--ink);min-height:100dvh;transition:background .35s,color .35s}
 body[data-clock=sand]{--bg:#211b17;--accent:#efc78d;--muted:#c4b4a2}
 body[data-clock=sun]{--bg:#101d24;--accent:#ffd17e;--muted:#bbcad0}
+body[data-clock=dec]{--bg:#0b1f1e;--accent:#6ee7d4;--muted:#a9c6c2}
 body[data-clock=sun].night{--bg:#071910;--ink:#d3efcf;--muted:#a1c4a6;--accent:#91e9a0;--line:#bbffbf29;--panel:#8bdd9110}
 button,input{font:inherit}button{color:inherit;cursor:pointer;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px;transition:transform .12s,background .12s}
 button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
@@ -37,8 +38,9 @@ h1{font:400 clamp(1.55rem,4vw,2.25rem)/1.15 Georgia,serif;margin:3px 0 0;letter-
 .alignment{width:min(100%,420px);padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:left;display:grid;gap:4px}
 .alignment strong{font-size:.88rem;font-weight:600}.alignment p{font-size:.76rem;color:var(--muted);margin:0;line-height:1.45}.solar-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.solar-actions button{font-size:.8rem}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--bg);border-top:1px solid var(--line);z-index:4}
-nav button{width:min(31%,145px);display:grid;justify-items:center;gap:3px;line-height:1.15;font-size:.76rem;padding:7px 5px;border-color:transparent;color:var(--muted)}
+nav button{width:min(23%,120px);display:grid;justify-items:center;gap:3px;line-height:1.15;font-size:.76rem;padding:7px 5px;border-color:transparent;color:var(--muted)}
 nav button .symbol{font-size:1.15rem;line-height:1.2}nav button[aria-pressed=true]{background:var(--panel)}
+#decDial{width:min(100%,400px,42vh);filter:drop-shadow(0 15px 20px #0006)}#cDec .decimal{gap:10px;width:100%;max-width:420px}#cDec .decimal div{min-width:0;flex:1}#decDate{font-size:.82rem;color:var(--muted);margin:6px 0 0}
 .quiet nav,.quiet #fsBtn,.quiet #wlBtn,.quiet .solar-actions{display:none}.quiet main{padding-bottom:15px}.quiet .clock{min-height:calc(100dvh - 95px)}
 #feedback{position:fixed;z-index:8;bottom:88px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;background:var(--bg);border:1px solid var(--accent);padding:12px;border-radius:12px;box-shadow:0 8px 25px #0009;font-size:.84rem;margin:0}
 dialog{background:#15232a;color:#f2eee3;border:1px solid #65747b;border-radius:18px;padding:20px;width:min(92vw,390px);max-height:85dvh;overflow:auto;box-shadow:0 14px 60px #0009}
@@ -95,8 +97,24 @@ svg text{font-family:system-ui,sans-serif;user-select:none}
 <div class="alignment"><strong id="orientText"></strong><p id="orientDetail"></p><p id="shadowDetail"></p><p id="compassStatus"></p></div>
 <div class="solar-actions"><button id="locBtn">⌖ Standort</button><button id="compassBtn" aria-pressed="false">Kompass</button></div>
 </section>
+<section class="clock" id="cDec" hidden aria-label="Dezimaluhr">
+<div><p class="eyebrow">04 / Dezimal</p><h1>Zehn Stunden</h1><p class="sub">1 Tag = 10 Std. · 100 Min. · 100 Sek.</p></div>
+<svg class="figure" id="decDial" viewBox="0 0 340 340" role="img" aria-label="Rundes Dezimal-Zifferblatt mit 10 Stunden, je 100 Minuten">
+<defs><radialGradient id="decFace"><stop stop-color="#1f4a47"/><stop offset="1" stop-color="#071a19"/></radialGradient><linearGradient id="decRim"><stop stop-color="#9ff2e4"/><stop offset=".48" stop-color="#3f6e69"/><stop offset="1" stop-color="#7fdccd"/></linearGradient></defs>
+<circle cx="170" cy="170" r="165" fill="url(#decRim)"/><circle cx="170" cy="170" r="160" fill="#10282a"/><circle cx="170" cy="170" r="155" fill="url(#decFace)" stroke="#8be8d9" stroke-opacity=".35"/>
+<circle cx="170" cy="170" r="146" fill="none" stroke="#9ff2e4" stroke-opacity=".3"/><circle cx="170" cy="170" r="112" fill="none" stroke="#a8c7c3" stroke-opacity=".24"/>
+<g id="decHourTicks"></g><g id="decMinTicks"></g>
+<text x="170" y="123" text-anchor="middle" font-size="8" letter-spacing="2.4" fill="#9ff2e4">10 STUNDEN</text>
+<text x="170" y="221" text-anchor="middle" font-size="8" letter-spacing="2" fill="#bfd6d3">MIN · SEK</text>
+<g id="decH"><path d="M164 183 L164 93 170 79 176 93 176 183Z" fill="#6ee7d4"/><path d="M170 96 V160" stroke="#e6fffb" stroke-width="1.2"/></g>
+<g id="decM"><path d="M168 188 L168 65 170 57 172 65 172 188Z" fill="#edf5f3"/></g>
+<g id="decS"><path d="M170 194 V45" stroke="#f08a6e" stroke-width="1.5"/><circle cx="170" cy="191" r="3" fill="#f08a6e"/></g>
+<circle cx="170" cy="170" r="7" fill="#6ee7d4" stroke="#05161a" stroke-width="2"/><circle cx="170" cy="170" r="2" fill="#0f2c2a"/>
+</svg>
+<div><div class="digital" id="decDigits">–:–:–</div><p id="decDate"></p><div class="decimal"><div><strong id="decMonth">–</strong><span>Monat</span></div><div><strong id="decWeek">–</strong><span>Woche</span></div><div><strong id="decDayNum">–</strong><span>Tag</span></div></div></div>
+</section>
 </main>
-<nav id="dots" aria-label="Uhr wählen"><button data-clock="0" aria-label="24-Stunden-Uhr" aria-pressed="true"><span class="symbol">◷</span>24 Stunden</button><button data-clock="1" aria-label="Sanduhren" aria-pressed="false"><span class="symbol">⌛</span>Sand</button><button data-clock="2" aria-label="Sonnenuhr" aria-pressed="false"><span class="symbol">☼</span>Sonne</button></nav>
+<nav id="dots" aria-label="Uhr wählen"><button data-clock="0" aria-label="24-Stunden-Uhr" aria-pressed="true"><span class="symbol">◷</span>24 Stunden</button><button data-clock="1" aria-label="Sanduhren" aria-pressed="false"><span class="symbol">⌛</span>Sand</button><button data-clock="2" aria-label="Sonnenuhr" aria-pressed="false"><span class="symbol">☼</span>Sonne</button><button data-clock="3" aria-label="Dezimaluhr" aria-pressed="false"><span class="symbol">⑩</span>Dezimal</button></nav>
 <p id="feedback" role="status" hidden></p>
 <dialog id="locationDialog"><h2>Standort der Sonnenuhr</h2><p>Der Sonnenstand wird auf deinem Gerät berechnet. Keine Standortdaten werden übertragen.</p><div class="row"><button id="gpsBtn" type="button" class="primary">GPS verwenden</button><button id="zurichBtn" type="button">Zürich (Beispiel)</button></div><form id="locationForm"><label>Breitengrad (−90 bis 90)<input id="lat" type="number" min="-90" max="90" step="any" required inputmode="decimal"></label><label>Längengrad (−180 bis 180)<input id="lon" type="number" min="-180" max="180" step="any" required inputmode="decimal"></label><div class="row"><button class="primary" type="submit">Übernehmen</button><button id="locClose" type="button">Schliessen</button></div></form><p id="locationError" role="status"></p></dialog>
 <script>
@@ -135,6 +153,17 @@ function hourBearing(lat,hour){
   const H=rad((hour-12)*15),angle=deg(Math.atan2(Math.sin(rad(Math.abs(lat)))*Math.sin(H),Math.cos(H)));
   return mod(orientation(lat).pole+(lat>=0?angle:-angle),360);
 }
+// Dezimalkalender: Jahr beginnt am 21.12. (Wintersonnenwende), 10 Monate x 4 Wochen x 9 Tage = 360 Tage, danach 5 oder 6 Jahresend-Tage.
+function decimalCalendar(d){
+  const today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  let y=d.getFullYear();if(today<new Date(y,11,21))y--;
+  const start=new Date(y,11,21),next=new Date(y+1,11,21);
+  const dy=Math.round((today-start)/864e5),length=Math.round((next-start)/864e5);
+  const base={year:y+1,dayOfYear:dy+1,length,extraTotal:length-360};
+  if(dy>=360)return {...base,month:null,week:null,day:null,extra:dy-359};
+  const dm=dy%36;
+  return {...base,month:Math.floor(dy/36)+1,week:Math.floor(dm/9)+1,day:dm%9+1,extra:0};
+}
 /* MATH-END */
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
 const el=(name,attrs,parent)=>{const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(parent)parent.append(node);return node;};
@@ -142,6 +171,8 @@ const polar=(a,r)=>[170+Math.sin(rad(a))*r,170-Math.cos(rad(a))*r];
 function line(parent,a,r1,r2,attrs){const [x1,y1]=polar(a,r1),[x2,y2]=polar(a,r2);return el('line',{x1,y1,x2,y2,...attrs},parent);}
 function label(parent,a,r,value,attrs){const [x,y]=polar(a,r);const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',...attrs},parent);t.textContent=value;return t;}
 for(let h=0;h<24;h++){line($('hourTicks'),h*15,139,146,{stroke:'#d9c391','stroke-width':h%6===0?2:1});label($('hourTicks'),h*15,128,pad(h),{fill:h%6===0?'#f7dca4':'#d8ddd8','font-size':h%6===0?13:10,'font-weight':h%6===0?650:400});}
+for(let h=0;h<10;h++){line($('decHourTicks'),h*36,139,146,{stroke:'#9ff2e4','stroke-width':2});label($('decHourTicks'),h*36,126,String(h),{fill:'#d9fff8','font-size':16,'font-weight':650});}
+for(let m=0;m<100;m++)line($('decMinTicks'),m*3.6,m%10===0?103:108,113,{stroke:'#bfd6d3','stroke-opacity':m%10===0?.8:.35,'stroke-width':m%10===0?1.5:.7});
 for(let m=0;m<60;m++)line($('minTicks'),m*6,m%5===0?103:108,113,{stroke:'#afbec1','stroke-opacity':m%5===0?.8:.35,'stroke-width':m%5===0?1.5:.7});
 const svgGlass=(id)=>`<svg viewBox="0 0 150 240" role="img" aria-label="Sanduhr"><defs><linearGradient id="g${id}"><stop stop-color="#e0d6c6" stop-opacity=".15"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".78" stop-color="#f9ead1" stop-opacity=".12"/><stop offset="1" stop-color="#c8bba8" stop-opacity=".25"/></linearGradient><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4db9b"/><stop offset="1" stop-color="#b87b3e"/></linearGradient><linearGradient id="b${id}"><stop stop-color="#5e4128"/><stop offset=".25" stop-color="#d5ad71"/><stop offset=".65" stop-color="#9e7445"/><stop offset="1" stop-color="#5e4128"/></linearGradient><pattern id="grain${id}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="2" r=".48" fill="#795129" opacity=".35"/><circle cx="3.8" cy="4" r=".55" fill="#ffebbe" opacity=".65"/></pattern><clipPath id="clip${id}"><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z"/></clipPath></defs><rect x="17" y="18" width="116" height="204" rx="14" fill="#f5dfaf" opacity=".025"/><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z" fill="url(#g${id})" stroke="#e8dec9" stroke-opacity=".6" stroke-width="1.6"/><g clip-path="url(#clip${id})"><path id="top${id}" fill="url(#s${id})"/><path id="bottom${id}" fill="url(#s${id})"/><path id="textureTop${id}" fill="url(#grain${id})"/><path id="textureBottom${id}" fill="url(#grain${id})"/><path id="stream${id}" d="M75 118V213" stroke="#f5d291" stroke-width="1.15" stroke-dasharray="1 3"/><path d="M33 35 C35 76 53 93 66 110 M33 205 C35 169 55 151 66 132" stroke="#fff7e1" stroke-width="2.5" fill="none" opacity=".24" stroke-linecap="round"/></g><path d="M14 20H136 M14 220H136" stroke="#ecd2a5" stroke-opacity=".5" stroke-width="2"/><rect x="10" y="11" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="10" y="216" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="15" y="9" width="120" height="3" rx="1.5" fill="#ebc68a"/><rect x="15" y="229" width="120" height="3" rx="1.5" fill="#5b3c26"/></svg>`;
 for(const [i,name] of ['Tag','Stunde','Minute'].entries()){const fig=document.createElement('figure');fig.className='glass';fig.innerHTML=svgGlass(i)+`<figcaption><span class="name">${name}</span><span class="left" id="remain${i}">–</span><span class="progress" id="progress${i}">–</span></figcaption>`;$('sands').append(fig);}
@@ -204,8 +235,19 @@ function updateSolar(d){
   if(compassEnabled&&heading!==null){const delta=mod(o.equator-heading+180,360)-180;$('compassStatus').textContent=Math.abs(delta)<8?'✓ Ausgerichtet · '+compassSource:Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' drehen · '+compassSource;}
   else $('compassStatus').textContent=compassEnabled?'Warte auf Kompassdaten …':'Feste Kompassansicht · geografische Richtungen';
 }
-const clocks=[$('cDial'),$('cSand'),$('cSun')],ids=['dial','sand','sun'],buttons=[...document.querySelectorAll('#dots button')];
-let idx=0,lastSecond=-1,raf=null,lastSand=0;
+const clocks=[$('cDial'),$('cSand'),$('cSun'),$('cDec')],ids=['dial','sand','sun','dec'],buttons=[...document.querySelectorAll('#dots button')];
+let idx=0,lastSecond=-1,raf=null,lastSand=0,lastDec='';
+function renderDec(d,t){
+  $('decH').setAttribute('transform',`rotate(${t.day*360} 170 170)`);
+  $('decM').setAttribute('transform',`rotate(${t.day*10%1*360} 170 170)`);
+  $('decS').setAttribute('transform',`rotate(${t.day*1000%1*360} 170 170)`);
+  const text=decimalTime(t.day*24);
+  if(text===lastDec)return;
+  lastDec=text;$('decDigits').textContent=text;
+  const c=decimalCalendar(d);
+  $('decMonth').textContent=c.month??'–';$('decWeek').textContent=c.week??'–';$('decDayNum').textContent=c.day??'–';
+  $('decDate').textContent=c.extra?'Jahr '+c.year+' · Jahresend-Tag '+c.extra+' von '+c.extraTotal:'Jahr '+c.year+' · Tag '+c.dayOfYear+' von '+c.length;
+}
 function tick(now=performance.now()){
   const d=new Date(),t=timeParts(d);
   if(d.getSeconds()!==lastSecond){
@@ -217,9 +259,10 @@ function tick(now=performance.now()){
   if(idx===0){$('hHand').setAttribute('transform',`rotate(${t.hour*15} 170 170)`);$('mHand').setAttribute('transform',`rotate(${t.minute*6} 170 170)`);$('sHand').setAttribute('transform',`rotate(${t.second*6} 170 170)`);}
   if(idx===1&&(now-lastSand>45||lastSand===0)){lastSand=now;renderSand(0,t.day,t.remainingDay,t.second);renderSand(1,t.minute/60,3600-t.minute*60,t.second);renderSand(2,t.second/60,60-t.second,t.second);}
   if(idx===2&&(now-lastSolar>500||lastSolar===0)){updateSolar(d);lastSolar=now;}
+  if(idx===3)renderDec(d,t);
 }
 function frame(now){tick(now);raf=requestAnimationFrame(frame);}
-function select(i){idx=mod(i,3);document.body.dataset.clock=ids[idx];clocks.forEach((c,j)=>c.hidden=j!==idx);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===idx)));lastSolar=0;lastSand=0;tick();}
+function select(i){idx=mod(i,clocks.length);document.body.dataset.clock=ids[idx];clocks.forEach((c,j)=>c.hidden=j!==idx);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===idx)));lastSolar=0;lastSand=0;lastDec='';tick();}
 buttons.forEach((b,i)=>b.onclick=()=>select(i));
 let gesture=null;
 $('stage').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('button,input,dialog'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
