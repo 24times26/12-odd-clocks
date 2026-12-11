@@ -28,7 +28,7 @@ h1{font:400 clamp(1.55rem,4vw,2.25rem)/1.15 Georgia,serif;margin:3px 0 0;letter-
 .decimal div{min-width:115px}.decimal strong{display:block;font-variant-numeric:tabular-nums;font-weight:500;font-size:1.25rem;color:var(--accent)}.decimal span{font-size:.72rem;color:var(--muted)}
 #date24{font-size:.82rem;color:var(--muted);margin:6px 0}
 .sands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,24px);width:min(100%,720px);align-items:end}
-.glass{margin:0;min-width:0}.glass svg{display:block;width:100%;height:auto;max-height:46vh;filter:drop-shadow(0 12px 12px #0005)}
+.glass{margin:0;min-width:0}.glass svg{overflow:visible;display:block;width:100%;height:auto;max-height:46vh;filter:drop-shadow(0 12px 12px #0005)}
 .glass:nth-child(2) svg{transform:scale(.92);transform-origin:bottom}.glass:nth-child(3) svg{transform:scale(.84);transform-origin:bottom}
 .glass figcaption{margin-top:13px;display:grid;gap:5px}.glass .name{font:400 clamp(1.02rem,3.5vw,1.45rem) Georgia,serif}.glass .left{color:var(--accent);font-size:clamp(.88rem,3.7vw,1.5rem);font-weight:500;font-variant-numeric:tabular-nums}.glass .progress{color:var(--muted);font-size:.72rem}
 .sand-time{margin-top:12px;display:grid;gap:6px}.sand-time .digital{font-size:clamp(2rem,7vw,3rem)}
@@ -80,7 +80,7 @@ svg text{font-family:system-ui,sans-serif;user-select:none}
 </section>
 <section class="clock" id="cSun" hidden aria-label="Sonnenuhr">
 <div><p class="eyebrow">03 / Solarium</p><h1 id="sunTitle">Die Sonnenuhr</h1><p class="sub" id="locationLabel">Beispielstandort Zürich</p></div>
-<svg id="solarDial" class="figure" viewBox="0 0 340 340" role="img" aria-label="Sonnenstand und Schatten in einem Himmelsrichtungs-Zifferblatt">
+<svg id="solarDial" class="figure" viewBox="0 -30 340 370" role="img" aria-label="Sonnenstand und Schatten in einem Himmelsrichtungs-Zifferblatt">
 <defs><radialGradient id="solarFace"><stop stop-color="#34515c"/><stop offset="1" stop-color="#101d24"/></radialGradient><radialGradient id="nightFace"><stop stop-color="#1e402c"/><stop offset="1" stop-color="#071b10"/></radialGradient><radialGradient id="sunGlow"><stop stop-color="#fff5c4"/><stop offset=".32" stop-color="#ffd276"/><stop offset="1" stop-color="#ffd276" stop-opacity="0"/></radialGradient><linearGradient id="shadowColor"><stop stop-color="#0a1118" stop-opacity=".9"/><stop offset="1" stop-color="#0a1118" stop-opacity=".5"/></linearGradient><filter id="beamGlow"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="solarClip"><circle cx="170" cy="170" r="143"/></clipPath></defs>
 <circle cx="170" cy="170" r="165" fill="#091518" stroke="currentColor" stroke-opacity=".25"/><circle id="solarBg" cx="170" cy="170" r="145" fill="url(#solarFace)" stroke="currentColor" stroke-opacity=".45"/>
 <g id="solarGrid" fill="none" stroke="currentColor" stroke-opacity=".16"><circle cx="170" cy="170" r="98"/><circle cx="170" cy="170" r="49"/><path d="M170 25 V315 M25 170 H315"/></g>
@@ -92,7 +92,7 @@ svg text{font-family:system-ui,sans-serif;user-select:none}
 <line id="gnomon" x1="170" y1="170" stroke="#dbc38a" stroke-width="5" stroke-linecap="round"/><circle id="gnomonTip" r="4" fill="#fff1c4"/><circle cx="170" cy="170" r="3.5" fill="#e8cd92"/>
 </g>
 
-<path id="readMark" d="M170 46 L163 33 L177 33Z" fill="var(--accent)" stroke="#0008"/>
+<path id="alignTri" d="M170 3 L162 -9 L178 -9Z" fill="var(--accent)"/><text id="alignLetter" x="170" y="-14" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">S</text>
 </svg>
 <div class="solar-values"><div><strong id="altValue">–</strong><span>Sonnenhöhe</span></div><div><strong id="azValue">–</strong><span>Azimut</span></div><div><strong id="solarTime">–</strong><span>Wahre Sonnenzeit</span></div></div>
 <div class="alignment"><strong id="orientText"></strong><p id="orientDetail"></p><p id="shadowDetail"></p><p id="compassStatus"></p></div>
@@ -175,8 +175,20 @@ for(let h=0;h<24;h++){line($('hourTicks'),h*15,139,146,{stroke:'#d9c391','stroke
 for(let h=0;h<10;h++){line($('decHourTicks'),h*36,139,146,{stroke:'#9ff2e4','stroke-width':2});label($('decHourTicks'),h*36,126,String(h),{fill:'#d9fff8','font-size':16,'font-weight':650});}
 for(let m=0;m<100;m++)line($('decMinTicks'),m*3.6,m%10===0?103:108,113,{stroke:'#bfd6d3','stroke-opacity':m%10===0?.8:.35,'stroke-width':m%10===0?1.5:.7});
 for(let m=0;m<60;m++)line($('minTicks'),m*6,m%5===0?103:108,113,{stroke:'#afbec1','stroke-opacity':m%5===0?.8:.35,'stroke-width':m%5===0?1.5:.7});
-const svgGlass=(id)=>`<svg viewBox="0 0 150 240" role="img" aria-label="Sanduhr"><defs><linearGradient id="g${id}"><stop stop-color="#e0d6c6" stop-opacity=".15"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".78" stop-color="#f9ead1" stop-opacity=".12"/><stop offset="1" stop-color="#c8bba8" stop-opacity=".25"/></linearGradient><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4db9b"/><stop offset="1" stop-color="#b87b3e"/></linearGradient><linearGradient id="b${id}"><stop stop-color="#5e4128"/><stop offset=".25" stop-color="#d5ad71"/><stop offset=".65" stop-color="#9e7445"/><stop offset="1" stop-color="#5e4128"/></linearGradient><pattern id="grain${id}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="2" r=".48" fill="#795129" opacity=".35"/><circle cx="3.8" cy="4" r=".55" fill="#ffebbe" opacity=".65"/></pattern><clipPath id="clip${id}"><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z"/></clipPath></defs><rect x="17" y="18" width="116" height="204" rx="14" fill="#f5dfaf" opacity=".025"/><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z" fill="url(#g${id})" stroke="#e8dec9" stroke-opacity=".6" stroke-width="1.6"/><g clip-path="url(#clip${id})"><path id="top${id}" fill="url(#s${id})"/><path id="bottom${id}" fill="url(#s${id})"/><path id="textureTop${id}" fill="url(#grain${id})"/><path id="textureBottom${id}" fill="url(#grain${id})"/><path id="stream${id}" d="M75 118V213" stroke="#f5d291" stroke-width="1.15" stroke-dasharray="1 3"/><path d="M33 35 C35 76 53 93 66 110 M33 205 C35 169 55 151 66 132" stroke="#fff7e1" stroke-width="2.5" fill="none" opacity=".24" stroke-linecap="round"/></g><path d="M14 20H136 M14 220H136" stroke="#ecd2a5" stroke-opacity=".5" stroke-width="2"/><rect x="10" y="11" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="10" y="216" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="15" y="9" width="120" height="3" rx="1.5" fill="#ebc68a"/><rect x="15" y="229" width="120" height="3" rx="1.5" fill="#5b3c26"/></svg>`;
+const svgGlass=(id)=>`<svg viewBox="0 0 150 240" role="img" aria-label="Sanduhr"><defs><linearGradient id="g${id}"><stop stop-color="#e0d6c6" stop-opacity=".15"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".78" stop-color="#f9ead1" stop-opacity=".12"/><stop offset="1" stop-color="#c8bba8" stop-opacity=".25"/></linearGradient><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4db9b"/><stop offset="1" stop-color="#b87b3e"/></linearGradient><linearGradient id="b${id}"><stop stop-color="#5e4128"/><stop offset=".25" stop-color="#d5ad71"/><stop offset=".65" stop-color="#9e7445"/><stop offset="1" stop-color="#5e4128"/></linearGradient><pattern id="grain${id}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="2" r=".48" fill="#795129" opacity=".35"/><circle cx="3.8" cy="4" r=".55" fill="#ffebbe" opacity=".65"/></pattern><clipPath id="clip${id}"><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z"/></clipPath></defs><g id="flip${id}"><rect x="17" y="18" width="116" height="204" rx="14" fill="#f5dfaf" opacity=".025"/><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z" fill="url(#g${id})" stroke="#e8dec9" stroke-opacity=".6" stroke-width="1.6"/><g clip-path="url(#clip${id})"><path id="top${id}" fill="url(#s${id})"/><path id="bottom${id}" fill="url(#s${id})"/><path id="textureTop${id}" fill="url(#grain${id})"/><path id="textureBottom${id}" fill="url(#grain${id})"/><path id="stream${id}" d="M75 118V213" stroke="#f5d291" stroke-width="1.15" stroke-dasharray="1 3"/><path d="M33 35 C35 76 53 93 66 110 M33 205 C35 169 55 151 66 132" stroke="#fff7e1" stroke-width="2.5" fill="none" opacity=".24" stroke-linecap="round"/></g><path d="M14 20H136 M14 220H136" stroke="#ecd2a5" stroke-opacity=".5" stroke-width="2"/><rect x="10" y="11" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="10" y="216" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="15" y="9" width="120" height="3" rx="1.5" fill="#ebc68a"/><rect x="15" y="229" width="120" height="3" rx="1.5" fill="#5b3c26"/></g></svg>`;
 for(const [i,name] of ['Tag','Stunde','Minute'].entries()){const fig=document.createElement('figure');fig.className='glass';fig.innerHTML=svgGlass(i)+`<figcaption><span class="name">${name}</span><span class="left" id="remain${i}">–</span><span class="progress" id="progress${i}">–</span></figcaption>`;$('sands').append(fig);}
+// Ist eine Sanduhr leer (Zyklus zu Ende), wird sie gedreht: Der volle untere Teil wird zum oberen, dann läuft sie von vorn.
+const FLIP_MS=1100,flipStart=[null,null,null],prevF=[null,null,null];
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+function sandFrame(i,f,remaining,seconds,now){
+  if(prevF[i]!==null&&prevF[i]>.5&&f<prevF[i]-.5)flipStart[i]=now;
+  prevF[i]=f;
+  let angle=0,scale=1,shown=f;
+  if(flipStart[i]!==null){const k=(now-flipStart[i])/FLIP_MS;if(k<1){angle=180*ease(k);scale=1-.38*Math.sin(Math.PI*k);shown=1;}else flipStart[i]=null;}
+  $('flip'+i).setAttribute('transform',angle?`translate(75 119) rotate(${angle}) scale(${scale}) translate(-75 -119)`:'');
+  renderSand(i,shown,angle?0:remaining,seconds);
+  $('stream'+i).style.display=angle?'none':'';
+}
 function formatDuration(s){s=Math.max(0,Math.ceil(s));return s>=3600?pad(s/3600)+':'+pad(s%3600/60)+':'+pad(s%60):pad(s/60)+':'+pad(s%60);}
 // Cross-section volume approximated by the tapered glass profile, not a linear fill height.
 function sandLevel(f){return Math.sqrt(clamp(f,0,1));}
@@ -212,23 +224,30 @@ function updateSolar(d){
   $('sunTitle').textContent=night?'Die Uhr der Nacht':'Die Sonnenuhr';
   $('locationLabel').textContent=name+' · '+Math.abs(lat).toFixed(2)+'° '+(lat>=0?'N':'S')+' · '+Math.abs(lon).toFixed(2)+'° '+(lon>=0?'O':'W');
   const sh=shadowVector(lat,s.alt,s.az);
-  // Der Schatten (nachts: der Strahl zur Sonne) liegt auf dem Bildschirm immer oben. Die Skala dreht sich darunter.
-  const ref=sh?mod(deg(Math.atan2(sh.east,sh.north)),360):s.az;
-  const rel=a=>mod(a-ref,360);
   const hasCompass=compassEnabled&&heading!==null,delta=hasCompass?mod(o.equator-heading+180,360)-180:0;
-  // Die Uhrzeit ist nur lesbar, wenn das Gerät ausgerichtet ist (Kompass ±8° oder manuell bestätigt).
+  // Alles dreht sich mit dem Gerät: Norden bleibt real Norden, Schatten und Strahl zeigen in ihre echte Richtung.
+  const top=hasCompass?heading:o.equator;
+  const rel=a=>mod(a-top,360);
+  // Die Sonnenzeit wird nur angezeigt, wenn das Gerät ausgerichtet ist (Kompass ±8° oder manuell bestätigt).
   const aligned=hasCompass?Math.abs(delta)<8:manualAligned;
+  const L=o.north?'S':'N';
+  $('alignLetter').textContent=L;for(const id of ['alignLetter','alignTri'])$(id).setAttribute('fill',aligned?'#7cf29a':'var(--accent)');
   // Der Kompassring dreht sich mit dem Gerät (Norden bleibt real Norden). Die Equator-Richtung wird grün, sobald sie oben liegt.
   for(const [a,t] of ringLetters)t.setAttribute('fill',a%90===0?(a===o.equator&&aligned?'#7cf29a':'var(--accent)'):'currentColor');
   applyRing();
   $('dialHours').replaceChildren();
   // Solar-hour markings refer to true local solar time, not the civil time zone.
-  for(let h=4;h<=20;h++){const a=hourBearing(lat,h);if(a===null)break;line($('dialHours'),rel(a),113,124,{'stroke-opacity':.45,'stroke-width':1});if(aligned&&h%2===0)label($('dialHours'),rel(a),106,pad(h),{'font-size':8,stroke:'none',opacity:.8});}
+  for(let h=4;h<=20;h++){const a=hourBearing(lat,h);if(a===null)break;line($('dialHours'),rel(a),113,124,{'stroke-opacity':.45,'stroke-width':1});if(h%2===0)label($('dialHours'),rel(a),106,pad(h),{'font-size':8,stroke:'none',opacity:.8});}
   const tipR=o.vertical?0:33*Math.cos(rad(Math.abs(lat))),[tx,ty]=polar(rel(o.pole),tipR);
   $('gnomon').setAttribute('x2',tx);$('gnomon').setAttribute('y2',ty);$('gnomonTip').setAttribute('cx',tx);$('gnomonTip').setAttribute('cy',ty);
-  const [sx,sy]=polar(rel(s.az),clamp((90-s.alt)/90,0,1)*139);
+  // Sonne, Stabspitze und Schattenspitze liegen auf einer Geraden: Die Sonne steht immer genau gegenüber dem Schatten, auch wenn sich das Gerät dreht.
+  const ua=rad(rel(s.az)),ux=Math.sin(ua),uy=-Math.cos(ua),tvx=tx-170,tvy=ty-170,bq=tvx*ux+tvy*uy;
+  const dMax=-bq+Math.sqrt(Math.max(0,bq*bq+139*139-tvx*tvx-tvy*tvy));
+  const dSun=Math.min(clamp((90-s.alt)/90,0,1)*139,dMax),sx=tx+ux*dSun,sy=ty+uy*dSun;
   $('sunMark').setAttribute('transform',`translate(${sx} ${sy})`);
-  for(const [k,v] of Object.entries({x1:tx,y1:ty,x2:sx,y2:sy}))$('sunRay').setAttribute(k,v);
+  let rx=tx,ry=ty;
+  if(sh){const [fx,fy]=polar(rel(mod(deg(Math.atan2(sh.east,sh.north)),360)),Math.hypot(sh.east,sh.north));rx=fx;ry=fy;}
+  for(const [k,v] of Object.entries({x1:rx,y1:ry,x2:sx,y2:sy}))$('sunRay').setAttribute(k,v);
   if(sh){
     const length=Math.hypot(sh.east,sh.north),a=mod(deg(Math.atan2(sh.east,sh.north)),360),[ex,ey]=polar(rel(a),Math.min(142,length));
     const [bx,by]=polar(rel(a)+90,4),[cx,cy]=polar(rel(a)-90,4);
@@ -246,9 +265,9 @@ function updateSolar(d){
   $('orientText').textContent=(o.north?'Nordhalbkugel':'Südhalbkugel')+' · Oberkante nach '+(o.north?'Süden':'Norden');
   $('orientDetail').textContent=o.vertical?'Äquatornähe: senkrechter Schattenstab.': 'Polstab nach geografisch '+(o.north?'Nord':'Süd')+' · Neigung '+Math.abs(lat).toFixed(1)+'° über dem Horizont.';
   const side=o.north?'Süden':'Norden';
-  if(hasCompass)$('compassStatus').textContent=aligned?'✓ Ausgerichtet · Uhrzeit lesbar · '+compassSource:'Uhrzeit nicht lesbar · '+Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' drehen · '+compassSource;
+  if(hasCompass)$('compassStatus').textContent=aligned?'✓ '+L+' auf '+L+' · Sonnenzeit lesbar · '+compassSource:L+' auf '+L+' drehen: noch '+Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' · '+compassSource;
   else if(compassEnabled)$('compassStatus').textContent='Warte auf Kompassdaten …';
-  else $('compassStatus').textContent=manualAligned?'✓ Manuell als ausgerichtet bestätigt · Uhrzeit lesbar':'Uhrzeit nicht lesbar: Oberkante nach '+side+' ausrichten (Kompass oder manuell bestätigen).';
+  else $('compassStatus').textContent=manualAligned?'✓ Manuell ausgerichtet · Sonnenzeit lesbar':'Handy so legen, dass die Oberkante nach '+side+' zeigt ('+L+' auf '+L+'). Kompass nutzen oder «Ausgerichtet» tippen.';
 }
 const clocks=[$('cDial'),$('cSand'),$('cSun'),$('cDec')],ids=['dial','sand','sun','dec'],buttons=[...document.querySelectorAll('#dots button')];
 let idx=0,lastSecond=-1,raf=null,lastSand=0,lastDec='';
@@ -272,12 +291,12 @@ function tick(now=performance.now()){
     $('decimalHours').textContent=t.hour.toFixed(3).replace('.',',')+' h';$('decimalDay').textContent=decimalTime(t.hour);
   }
   if(idx===0){$('hHand').setAttribute('transform',`rotate(${t.hour*15} 170 170)`);$('mHand').setAttribute('transform',`rotate(${t.minute*6} 170 170)`);$('sHand').setAttribute('transform',`rotate(${t.second*6} 170 170)`);}
-  if(idx===1&&(now-lastSand>45||lastSand===0)){lastSand=now;renderSand(0,t.day,t.remainingDay,t.second);renderSand(1,t.minute/60,3600-t.minute*60,t.second);renderSand(2,t.second/60,60-t.second,t.second);}
+  if(idx===1&&(now-lastSand>45||lastSand===0)){lastSand=now;sandFrame(0,t.day,t.remainingDay,t.second,now);sandFrame(1,t.minute/60,3600-t.minute*60,t.second,now);sandFrame(2,t.second/60,60-t.second,t.second,now);}
   if(idx===2&&(now-lastSolar>500||lastSolar===0)){updateSolar(d);lastSolar=now;}
   if(idx===3)renderDec(d,t);
 }
 function frame(now){tick(now);raf=requestAnimationFrame(frame);}
-function select(i){idx=mod(i,clocks.length);document.body.dataset.clock=ids[idx];clocks.forEach((c,j)=>c.hidden=j!==idx);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===idx)));lastSolar=0;lastSand=0;lastDec='';tick();}
+function select(i){idx=mod(i,clocks.length);document.body.dataset.clock=ids[idx];clocks.forEach((c,j)=>c.hidden=j!==idx);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===idx)));lastSolar=0;lastSand=0;lastDec='';prevF.fill(null);flipStart.fill(null);tick();}
 buttons.forEach((b,i)=>b.onclick=()=>select(i));
 let gesture=null;
 $('stage').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('button,input,dialog'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
@@ -292,7 +311,7 @@ let lock=null,wantsLock=false,pending=false;
 function renderLock(){$('wlBtn').setAttribute('aria-pressed',String(wantsLock));$('wlBtn').textContent=wantsLock?'◉ An':'◉ Aus';}
 async function keepAwake(){if(!wantsLock||lock||pending||document.hidden)return;pending=true;try{if(!navigator.wakeLock)throw Error();const current=await navigator.wakeLock.request('screen');lock=current;current.addEventListener('release',()=>{if(lock===current)lock=null;});if(!wantsLock)await current.release();}catch{wantsLock=false;renderLock();message('Die Bildschirmsperre kann hier nicht verhindert werden.');}finally{pending=false;}}
 $('wlBtn').onclick=async()=>{wantsLock=!wantsLock;renderLock();if(wantsLock)await keepAwake();else if(lock)await lock.release().catch(()=>{});};renderLock();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf!==null)cancelAnimationFrame(raf);raf=null;}else{if(raf===null)raf=requestAnimationFrame(frame);keepAwake();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf!==null)cancelAnimationFrame(raf);raf=null;}else{prevF.fill(null);if(raf===null)raf=requestAnimationFrame(frame);keepAwake();}});
 let gpsGeneration=0;
 function setLocation(lat,lon,name){gpsGeneration++;locationState={lat,lon,name};try{localStorage.setItem('oddClocksLocationV1',JSON.stringify(locationState));}catch{message('Standort konnte nicht dauerhaft gespeichert werden.');}lastSolar=0;tick();}
 $('locBtn').onclick=()=>{$('lat').value=locationState.lat;$('lon').value=locationState.lon;$('locationError').textContent='';$('locationDialog').showModal();};
@@ -303,7 +322,7 @@ $('locationForm').onsubmit=e=>{e.preventDefault();const lat=$('lat').valueAsNumb
 let gpsBusy=false;
 $('gpsBtn').onclick=()=>{if(gpsBusy)return;if(!navigator.geolocation){$('locationError').textContent='GPS ist nicht verfügbar. Gib Koordinaten ein.';return;}const generation=++gpsGeneration;gpsBusy=true;$('gpsBtn').disabled=true;$('locationError').textContent='Standort wird ermittelt …';
 navigator.geolocation.getCurrentPosition(p=>{gpsBusy=false;$('gpsBtn').disabled=false;if(generation!==gpsGeneration)return;setLocation(p.coords.latitude,p.coords.longitude,'GPS-Standort');$('locationDialog').close();},err=>{gpsBusy=false;$('gpsBtn').disabled=false;if(generation!==gpsGeneration)return;$('locationError').textContent=err.code===1?'Standort verweigert. Gib die Koordinaten manuell ein.':'Standort nicht verfügbar. Erneut versuchen oder Koordinaten eingeben.';},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});};
-function setHeading(value,source){if(!compassEnabled||!Number.isFinite(value))return;heading=mod(value+(screen.orientation?.angle??window.orientation??0),360);compassSource=source;clearTimeout(sensorTimer);applyRing();}
+function setHeading(value,source){if(!compassEnabled||!Number.isFinite(value))return;heading=mod(value+(screen.orientation?.angle??window.orientation??0),360);compassSource=source;clearTimeout(sensorTimer);applyRing();lastSolar=0;}
 function compassEvent(e){if(Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0)setHeading(e.webkitCompassHeading,'Magnetkompass (ca.)');else if((e.absolute||e.type==='deviceorientationabsolute')&&Number.isFinite(e.alpha))setHeading(360-e.alpha,'Gerätekompass (ca.)');}
 function stopCompass(){compassEnabled=false;heading=null;clearTimeout(sensorTimer);window.removeEventListener('deviceorientationabsolute',compassEvent);window.removeEventListener('deviceorientation',compassEvent);$('compassBtn').setAttribute('aria-pressed','false');lastSolar=0;}
 $('alignBtn').onclick=()=>{manualAligned=!manualAligned;$('alignBtn').setAttribute('aria-pressed',String(manualAligned));lastSolar=0;tick();};
