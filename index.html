@@ -215,7 +215,7 @@ const ringLetters=[];
 for(let i=0;i<36;i++)line($('solarTicks'),i*10,145,i%9===0?150:148,{stroke:'currentColor','stroke-opacity':i%9===0?.8:.25,'stroke-width':i%9===0?1.6:.75});
 for(let i=0;i<8;i++)ringLetters.push([i*45,label($('solarTicks'),i*45,156,compassNames[i],{'font-size':i%2===0?10:7,'font-weight':i%2===0?700:400})]);
 function applyRing(){
-  const top=compassEnabled&&heading!==null?heading:0;
+  const top=compassEnabled&&heading!==null?heading:orientation(locationState.lat).equator;
   $('solarTicks').setAttribute('transform',`rotate(${-top} 170 170)`);
   for(const [a,t] of ringLetters){const [x,y]=polar(a,156);t.setAttribute('transform',`rotate(${top} ${x} ${y})`);}
 }
@@ -225,22 +225,22 @@ function updateSolar(d){
   $('solarBg').setAttribute('fill',night?'url(#nightFace)':'url(#solarFace)');$('dayArt').toggleAttribute('hidden',night);$('nightArt').toggleAttribute('hidden',!night);
   $('sunTitle').textContent=night?'Die Uhr der Nacht':'Die Sonnenuhr';
   $('locationLabel').textContent=name+' · '+Math.abs(lat).toFixed(2)+'° '+(lat>=0?'N':'S')+' · '+Math.abs(lon).toFixed(2)+'° '+(lon>=0?'O':'W');
-  const hasCompass=compassEnabled&&heading!==null,delta=hasCompass?mod(0-heading+180,360)-180:0;
-  // Das Zifferblatt ist fest am Gerät und wird nach Norden ausgerichtet (N auf N), auf beiden Halbkugeln.
+  const hasCompass=compassEnabled&&heading!==null,delta=hasCompass?mod(o.equator-heading+180,360)-180:0;
+  // Das Zifferblatt ist fest am Gerät und wird zur Äquatorseite ausgerichtet: Nordhalbkugel nach Süden, Südhalbkugel nach Norden (S auf S bzw. N auf N). 24 liegt oben, 12 unten.
   // Nur der Kompassring dreht sich mit dem Gerät, Schatten und Strahl zeigen in ihre echte Richtung.
-  const top=hasCompass?heading:0;
-  const relW=a=>mod(a-top,360),relD=a=>mod(a,360);
-  const sh=shadowVector(lat,s.alt,s.az,33,mod(top+o.pole,360));
+  const top=hasCompass?heading:o.equator;
+  const relW=a=>mod(a-top,360),relD=a=>mod(a-o.equator,360);
+  const sh=shadowVector(lat,s.alt,s.az,33,mod(top+o.pole-o.equator,360));
   // Die Sonnenzeit wird nur angezeigt, wenn das Gerät ausgerichtet ist (Kompass ±8° oder manuell bestätigt).
   const aligned=hasCompass?Math.abs(delta)<8:manualAligned;
-  const L='N';
+  const L=o.north?'S':'N';
   $('alignLetter').textContent=L;for(const id of ['alignLetter','alignTri'])$(id).setAttribute('fill',aligned?'#7cf29a':'var(--accent)');
   // Der Kompassring dreht sich mit dem Gerät (Norden bleibt real Norden). Die Equator-Richtung wird grün, sobald sie oben liegt.
-  for(const [a,t] of ringLetters)t.setAttribute('fill',a%90===0?(a===0&&aligned?'#7cf29a':'var(--accent)'):'currentColor');
+  for(const [a,t] of ringLetters)t.setAttribute('fill',a%90===0?(a===o.equator&&aligned?'#7cf29a':'var(--accent)'):'currentColor');
   applyRing();
   $('dialHours').replaceChildren();
   // Solar-hour markings refer to true local solar time, not the civil time zone.
-  // Alle 24 Stunden sind immer sichtbar, auf der Schattenseite: Nordhalbkugel: 12 im Norden (oben), 24 im Süden (unten). Südhalbkugel umgekehrt: 12 im Süden, 24 im Norden.
+  // Alle 24 Stunden sind immer sichtbar, auf der Schattenseite: 24 immer oben, 12 unten (Nordhalbkugel: 12 im Norden, Südhalbkugel: 12 im Süden).
   for(let h=0;h<24;h++){const a=hourBearing(lat,h);if(a===null)break;const ang=relD(a),key=h===0||h===12;line($('dialHours'),ang,113,124,{'stroke-opacity':key?.9:.5,'stroke-width':key?2:1});label($('dialHours'),ang,105,h===0?'24':pad(h),{'font-size':key?10:8,'font-weight':key?700:400,stroke:'none',opacity:.95});}
   const tipR=o.vertical?0:33*Math.cos(rad(Math.abs(lat))),[tx,ty]=polar(relD(o.pole),tipR);
   $('gnomon').setAttribute('x2',tx);$('gnomon').setAttribute('y2',ty);$('gnomonTip').setAttribute('cx',tx);$('gnomonTip').setAttribute('cy',ty);
@@ -265,9 +265,9 @@ function updateSolar(d){
   }
   $('altValue').textContent=formatAngle(s.alt);$('azValue').textContent=mod(Math.round(s.az),360)+'° '+cardinal(s.az);
   $('solarTime').textContent=aligned?pad(s.solarHour)+':'+pad(Math.floor(s.solarHour%1*60)):'–';
-  $('orientText').textContent=(o.north?'Nordhalbkugel':'Südhalbkugel')+' · Oberkante immer nach Norden';
+  $('orientText').textContent=(o.north?'Nordhalbkugel':'Südhalbkugel')+' · Oberkante nach '+(o.north?'Süden':'Norden');
   $('orientDetail').textContent=o.vertical?'Äquatornähe: senkrechter Schattenstab.': 'Polstab nach geografisch '+(o.north?'Nord':'Süd')+' · Neigung '+Math.abs(lat).toFixed(1)+'° über dem Horizont.';
-  const side='Norden';
+  const side=o.north?'Süden':'Norden';
   if(hasCompass)$('compassStatus').textContent=aligned?'✓ '+L+' auf '+L+' · Sonnenzeit lesbar · '+compassSource:L+' auf '+L+' drehen: noch '+Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' · '+compassSource;
   else if(compassEnabled)$('compassStatus').textContent='Warte auf Kompassdaten …';
   else $('compassStatus').textContent=manualAligned?'✓ Manuell ausgerichtet · Sonnenzeit lesbar':'Handy so legen, dass die Oberkante nach '+side+' zeigt ('+L+' auf '+L+'). Kompass nutzen oder «Ausgerichtet» tippen.';
