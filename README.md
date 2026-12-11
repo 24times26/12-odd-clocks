@@ -1,40 +1,27 @@
-# 🕰️ Odd Clocks
+# Odd Clocks
 
-**Tür 12** im App-Adventskalender [24times26](https://github.com/24times26/mng-overview) · Samstag, 12. Dezember 2026 · Art
+**Tür 12** im App-Adventskalender [24times26](https://github.com/24times26/mng-overview) · 12. Dezember 2026 · Art
 
-> Ungewöhnliche Uhren, darunter eine Wortuhr auf Schweizerdeutsch.
+https://24times26.github.io/12-odd-clocks/
 
-## MVP / PoC
+## V2 – Drei Zeitobjekte
 
-- [x] 3 Uhren: Mundart-Wortuhr («es isch viertel ab drü»), Farbuhr (Zeit → Farbe), Sanduhr-Strichuhr
-- [x] Wischen wechselt die Uhr
-- [x] Vollbild + Wake Lock
+- [x] **Chronometer:** analoges rundes 24-Stunden-Zifferblatt, Minuten-/Sekundenzeiger, lokale Uhrzeit und Datum, Dezimalstunden sowie Dezimalzeit (10 Stunden pro Tag, 100 Minuten/Stunde, 100 Sekunden/Minute).
+- [x] **Tempus:** drei animierte Sanduhren für Tag, Stunde und Minute mit Restzeit. Der Tag verwendet die tatsächliche Länge des lokalen Kalendertags, auch bei Sommerzeit.
+- [x] **Solarium:** astronomische Näherung des aktuellen Sonnenstands aus UTC, Breiten-/Längengrad. Schatten eines polwärts geneigten Stabs, wahre Sonnenzeit, Azimut und Sonnenhöhe; in Äquatornähe ein senkrechter Stab. In der Nacht grüner Richtungsstrahl zur Sonne unter dem Horizont, ausdrücklich kein realer Schatten.
+- [x] Hemisphärenabhängige Ausrichtung: Oberkante zur Äquatorseite, Polstab zum jeweiligen geografischen Pol. Optionaler Gerätekompass (ungefähre Richtung; iOS-Magnetkompass kann von geografisch Nord abweichen).
+- [x] GPS auf Wunsch, manuelle Koordinaten, klar bezeichneter Beispielstandort Zürich, lokale Speicherung. Keine externe Standort- oder Astronomie-API.
+- [x] Wischen, Tabs, Tastatur, ausblendbare Bedienung, Vollbild und Wake Lock (browserabhängig).
 
-**Fertig, wenn** Drei Uhren laufen korrekt, die Wortuhr spricht Mundart.
+Die neue Gestaltung ersetzt auf Wunsch die ursprüngliche Mundart-Wortuhr, Farbuhr und Sandbalken-Sanduhr aus PROMPT.md. Keine zusätzlichen Uhrentypen.
 
-## Optionale Ziel-Funktionen
+## Tests
 
-- [ ] Weitere Uhren (Binär, Mondphase)
-- [ ] Dialekt-Varianten (Bärndütsch, Züritüütsch, Baseldytsch)
-- [ ] Bildschirmschoner-Modus
-- [ ] Einzelne Uhr als Link teilen
+`node test.mjs`: Mitternacht/Dezimalzeit, Sommer/Winter, Nord-/Südhalbkugel, Schattenrichtung und Konsistenz wahrer solarer Stundenlinien, Polgrenzen. Chromium-Mobiltest: Navigation, GPS (simuliert), Südhalbkugel, Persistenz, Nachtmodus und Quiet-Modus. Physische Gerätekompass-, Wake-Lock- und Vollbildabnahme auf iPhone/Android noch offen.
 
-## Rahmen
-
-- Eine einzelne `index.html`, kein Build-Schritt, läuft im Handy-Browser
-- Daten nur lokal (localStorage oder URL), kein Login, kein eigener Server
-- Max. 2h aktives Prompting · geschätzt 1.5h
-- Technik: web · Risiko: 5 Uhren = 5 Mini-Projekte → auf 3 kürzen
-- Ähnlichster bekannter Titel: 40% QlockTwo (Wortuhr)
-
-## Bauen
-
-Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Modell geben und das Ergebnis als `index.html` speichern.
+Eine einzelne `index.html`, kein Build, keine externen Bibliotheken, kein eigener Server.
 
 ## Log
 
-- Modell(e): Vibe Code (mistral-large-4-0), umgesetzt auf Basis von PROMPT.md
-- Aktive Prompting-Zeit: 1 Session
-- Von Hand korrigiert: nein
-- Bester Prompt: PROMPT.md unverändert
-- Link: https://24times26.github.io/12-odd-clocks/
+- Original: Vibe Code (mistral-large-4-0), PROMPT.md
+- V2: ChatGPT, 1 Entwicklungssession; von Hand korrigiert: nein; bester Prompt: drei Designer-Uhren mit hemisphärenabhängiger Sonnenuhr.

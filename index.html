@@ -2,183 +2,254 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Odd Clocks · Tür 12 · 24times26</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111b21">
+<title>Odd Clocks · Drei Arten, Zeit zu sehen</title>
 <style>
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-  .clock { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; color:#fff; touch-action:none; }
-  .clock.on { display:flex; }
-  #cWord { background:radial-gradient(circle at 50% 30%, #312e81, #0f172a 75%); }
-  #cWord .phrase { font-size:clamp(26px, 6.5vw, 54px); font-weight:900; text-align:center; line-height:1.35; padding:0 20px; text-shadow:0 4px 18px rgba(0,0,0,.6); letter-spacing:.02em; }
-  #cWord .digits { margin-top:18px; font-size:20px; opacity:.65; font-variant-numeric:tabular-nums; }
-  #cColor { transition:background .6s linear; }
-  #cColor .digits { font-size:clamp(48px, 12vw, 96px); font-weight:900; font-variant-numeric:tabular-nums; text-shadow:0 4px 24px rgba(0,0,0,.45); }
-  #cColor .hint { font-size:15px; opacity:.75; margin-top:10px; }
-  #cSand { background:linear-gradient(180deg,#1c1917,#0c0a09); }
-  #sandWrap { position:relative; width:min(70vw, 260px); height:min(62vh, 480px); border:6px solid rgba(255,255,255,.55); border-radius:18px; overflow:hidden; }
-  #sandFill { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(180deg,#fbbf24,#b45309); transition:height 1s linear; }
-  #sandTime { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:clamp(34px,8vw,60px); font-weight:900; font-variant-numeric:tabular-nums; text-shadow:0 2px 10px rgba(0,0,0,.7); }
-  #cSand .hint { margin-top:14px; font-size:15px; opacity:.7; }
-  #dots { position:fixed; bottom:22px; left:0; right:0; display:flex; justify-content:center; gap:10px; z-index:5; }
-  #dots span { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.35); }
-  #dots span.on { background:#fbbf24; }
-  #topBtns { position:fixed; top:12px; right:12px; z-index:6; display:flex; gap:8px; }
-  #topBtns button { font:inherit; font-size:14px; font-weight:700; padding:9px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.35); color:#fff; cursor:pointer; }
-</style>
-<style>
-.clock { touch-action:pan-y; padding:3.5rem 1rem; }
-#cWord .digits,#cSand .hint,#cColor .hint { opacity:1; }
-#cColor .digits,#cColor .hint,#sandTime { background:#120f20; padding:.18em .45em; border-radius:12px; }
-#sandTime { inset:auto 50% 50% auto; transform:translate(50%,50%); }
-#topBtns { top:max(10px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); left:max(10px,env(safe-area-inset-left)); justify-content:end; flex-wrap:wrap; }
-#topBtns button { background:#120f20; }
-#topBtns button:active,#dots button:active { transform:scale(.96); }
-#dots { bottom:max(12px,env(safe-area-inset-bottom)); padding:0 12px; gap:2px; pointer-events:none; }
-#dots button { pointer-events:auto; border:0; border-radius:22px; background:#120f20; color:white; cursor:pointer; }
-#dots button::before { content:''; display:block; width:9px; height:9px; margin:auto; border-radius:100%; background:currentColor; }
-#dots button[aria-pressed=true] { color:#f9d183; }
-.quiet #dots,.quiet #fsBtn,.quiet #wlBtn { display:none; }
-#feedback { position:fixed; z-index:10; left:1rem; right:1rem; bottom:4rem; margin:0 auto; padding:.75rem; width:fit-content; max-width:calc(100% - 2rem); background:#120f20;color:white; border-radius:12px; }
-@media(prefers-reduced-motion:reduce) { #cColor,#sandFill { transition:none; } }
-</style>
-<style>
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-button:where(:not([disabled])) { min-height: 44px; min-width: 44px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark;--bg:#10191e;--ink:#f2eee3;--muted:#b2bab9;--accent:#daba82;--line:#ffffff24;--panel:#ffffff0b}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100dvh;transition:background .35s,color .35s}
+body[data-clock=sand]{--bg:#211b17;--accent:#efc78d;--muted:#c4b4a2}
+body[data-clock=sun]{--bg:#101d24;--accent:#ffd17e;--muted:#bbcad0}
+body[data-clock=sun].night{--bg:#071910;--ink:#d3efcf;--muted:#a1c4a6;--accent:#91e9a0;--line:#bbffbf29;--panel:#8bdd9110}
+button,input{font:inherit}button{color:inherit;cursor:pointer;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px;transition:transform .12s,background .12s}
+button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));max-width:1000px;margin:auto}
+.brand{font-weight:600;letter-spacing:.16em;font-size:.75rem;white-space:nowrap}.brand span{color:var(--accent)}.tools{display:flex;gap:6px}.tools button{padding:8px 10px;font-size:.8rem}
+main{max-width:1040px;margin:auto;padding:8px max(15px,env(safe-area-inset-right)) 100px max(15px,env(safe-area-inset-left));touch-action:pan-y}
+.clock{min-height:calc(100dvh - 170px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0}
+h1{font:400 clamp(1.55rem,4vw,2.25rem)/1.15 Georgia,serif;margin:3px 0 0;letter-spacing:-.025em}.sub{font-size:.83rem;color:var(--muted);margin:5px 0 0}
+.figure{display:block;width:min(100%,390px,52vh);height:auto;overflow:visible;flex-shrink:0}
+#dial24{filter:drop-shadow(0 18px 28px #0007);max-width:420px}
+.digital{font-size:clamp(2.1rem,9vw,3.7rem);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.05}
+.decimal{display:flex;justify-content:center;gap:22px;margin:10px 0 0}
+.decimal div{min-width:115px}.decimal strong{display:block;font-variant-numeric:tabular-nums;font-weight:500;font-size:1.25rem;color:var(--accent)}.decimal span{font-size:.72rem;color:var(--muted)}
+#date24{font-size:.82rem;color:var(--muted);margin:6px 0}
+.sands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,24px);width:min(100%,720px);align-items:end}
+.glass{margin:0;min-width:0}.glass svg{display:block;width:100%;height:auto;max-height:46vh;filter:drop-shadow(0 12px 12px #0005)}
+.glass:nth-child(2) svg{transform:scale(.92);transform-origin:bottom}.glass:nth-child(3) svg{transform:scale(.84);transform-origin:bottom}
+.glass figcaption{margin-top:13px;display:grid;gap:5px}.glass .name{font:400 clamp(1.02rem,3.5vw,1.45rem) Georgia,serif}.glass .left{color:var(--accent);font-size:clamp(.88rem,3.7vw,1.5rem);font-weight:500;font-variant-numeric:tabular-nums}.glass .progress{color:var(--muted);font-size:.72rem}
+.sand-time{margin-top:12px;display:grid;gap:6px}.sand-time .digital{font-size:clamp(2rem,7vw,3rem)}
+#solarDial{width:min(100%,400px,46vh);filter:drop-shadow(0 15px 20px #0006)}
+.solar-values{display:flex;justify-content:center;gap:18px;width:100%;max-width:430px}
+.solar-values>div{flex:1;border-right:1px solid var(--line);min-width:0}.solar-values>div:last-child{border:0}.solar-values strong{display:block;font-size:clamp(1.1rem,4.5vw,1.65rem);font-variant-numeric:tabular-nums;font-weight:500;color:var(--accent)}.solar-values span{font-size:.7rem;color:var(--muted)}
+.alignment{width:min(100%,420px);padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:left;display:grid;gap:4px}
+.alignment strong{font-size:.88rem;font-weight:600}.alignment p{font-size:.76rem;color:var(--muted);margin:0;line-height:1.45}.solar-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.solar-actions button{font-size:.8rem}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--bg);border-top:1px solid var(--line);z-index:4}
+nav button{width:min(31%,145px);display:grid;justify-items:center;gap:3px;line-height:1.15;font-size:.76rem;padding:7px 5px;border-color:transparent;color:var(--muted)}
+nav button .symbol{font-size:1.15rem;line-height:1.2}nav button[aria-pressed=true]{background:var(--panel)}
+.quiet nav,.quiet #fsBtn,.quiet #wlBtn,.quiet .solar-actions{display:none}.quiet main{padding-bottom:15px}.quiet .clock{min-height:calc(100dvh - 95px)}
+#feedback{position:fixed;z-index:8;bottom:88px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;background:var(--bg);border:1px solid var(--accent);padding:12px;border-radius:12px;box-shadow:0 8px 25px #0009;font-size:.84rem;margin:0}
+dialog{background:#15232a;color:#f2eee3;border:1px solid #65747b;border-radius:18px;padding:20px;width:min(92vw,390px);max-height:85dvh;overflow:auto;box-shadow:0 14px 60px #0009}
+dialog::backdrop{background:#000a}dialog h2{font:400 1.55rem Georgia,serif;margin:0 0 10px}dialog p{font-size:.84rem;color:#bdcacf;line-height:1.45}dialog label{display:grid;gap:4px;font-size:.8rem;margin:12px 0}dialog input{min-height:44px;width:100%;border:1px solid #63717a;border-radius:8px;background:#08171d;color:white;padding:9px}dialog .row{display:flex;flex-wrap:wrap;gap:8px}dialog .primary{background:#c9ab76;color:#15232a;border-color:#c9ab76;font-weight:650}#locationError{color:#ffd3a0}
+svg text{font-family:system-ui,sans-serif;user-select:none}
+@media(max-width:600px){#cSun{gap:9px}#solarDial{width:min(100%,400px,41vh)}.alignment{padding:10px 12px}.glass svg{max-height:44vh}}
+@media(max-width:360px){.brand{letter-spacing:.09em}.tools{gap:3px}.tools button{font-size:.72rem;padding:7px}.decimal{gap:8px}}
+@media(min-width:650px) and (min-height:750px){.clock{gap:20px}.figure{width:min(100%,440px,50vh)}#solarDial{width:min(100%,440px,48vh)}}
+@media(max-height:520px) and (orientation:landscape){.clock{min-height:0}main{padding-bottom:82px}.figure,#solarDial{width:min(62vw,310px)}.glass svg{max-height:240px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
-<body>
-<div class="clock on" id="cWord">
-  <div class="phrase" id="phrase">ES ISCH …</div>
-  <div class="digits" id="wordDigits"></div>
-</div>
-<div class="clock" id="cColor">
-  <div class="digits" id="colorTime">00:00</div>
-  <div class="hint">Die Farbe ist die Uhrzeit</div>
-</div>
-<div class="clock" id="cSand">
-  <div id="sandWrap"><div id="sandFill"></div><div id="sandTime">00:00</div></div>
-  <div class="hint">Eine Stunde als Sandbalken</div>
-</div>
-<nav id="dots" aria-label="Uhr wählen">
-  <button data-clock="0" aria-label="Wortuhr" aria-pressed="true"></button>
-  <button data-clock="1" aria-label="Farbuhr" aria-pressed="false"></button>
-  <button data-clock="2" aria-label="Sanduhr" aria-pressed="false"></button>
-</nav>
-<div id="topBtns">
-  <button id="fsBtn">Vollbild</button>
-  <button id="wlBtn" aria-pressed="false">Bildschirm an</button>
-  <button id="hideBtn" aria-expanded="true" aria-label="Bedienung ausblenden">◐</button>
-</div>
+<body data-clock="dial">
+<header><div class="brand"><span>◉</span> ODD CLOCKS</div><div class="tools"><button id="fsBtn" aria-label="Vollbild">⛶</button><button id="wlBtn" aria-pressed="false" aria-label="Bildschirm wach halten">◉ An</button><button id="hideBtn" aria-expanded="true" aria-label="Bedienung ausblenden">◐</button></div></header>
+<main id="stage">
+<section class="clock" id="cDial" aria-label="24-Stunden-Uhr">
+<div><p class="eyebrow">01 / Chronometer</p><h1>Ein ganzer Tag</h1><p class="sub">Eine Umdrehung · 24 Stunden</p></div>
+<svg class="figure" id="dial24" viewBox="0 0 340 340" role="img" aria-label="Rundes Zifferblatt, 24 Stunden und 60 Minuten">
+<defs><radialGradient id="face"><stop stop-color="#273b42"/><stop offset="1" stop-color="#0b151a"/></radialGradient><linearGradient id="rim"><stop stop-color="#e7c68c"/><stop offset=".48" stop-color="#766044"/><stop offset="1" stop-color="#cfab71"/></linearGradient></defs>
+<circle cx="170" cy="170" r="165" fill="url(#rim)"/><circle cx="170" cy="170" r="160" fill="#16252b"/><circle cx="170" cy="170" r="155" fill="url(#face)" stroke="#c9a76a" stroke-opacity=".35"/>
+<circle cx="170" cy="170" r="146" fill="none" stroke="#dfc491" stroke-opacity=".3"/>
+<path d="M316 170 A146 146 0 0 1 24 170" fill="none" stroke="#e0bf81" stroke-opacity=".4" stroke-width="3"/>
+<circle cx="170" cy="170" r="112" fill="none" stroke="#a8b7bc" stroke-opacity=".24"/>
+<g id="hourTicks"></g><g id="minTicks"></g>
+<text x="170" y="123" text-anchor="middle" font-size="8" letter-spacing="2.4" fill="#d5ba89">24 STUNDEN</text>
+<text x="170" y="221" text-anchor="middle" font-size="8" letter-spacing="2" fill="#bbc5c4">MIN · SEK</text>
+<g id="hHand"><path d="M164 183 L164 93 170 79 176 93 176 183Z" fill="#e4bf80"/><path d="M170 96 V160" stroke="#fff0c4" stroke-width="1.2"/></g>
+<g id="mHand"><path d="M168 188 L168 65 170 57 172 65 172 188Z" fill="#edf0e9"/></g>
+<g id="sHand"><path d="M170 194 V45" stroke="#e27d68" stroke-width="1.5"/><circle cx="170" cy="191" r="3" fill="#e27d68"/></g>
+<circle cx="170" cy="170" r="7" fill="#d7b67a" stroke="#09151a" stroke-width="2"/><circle cx="170" cy="170" r="2" fill="#13262e"/>
+</svg>
+<div><div class="digital" id="digits24">–:–:–</div><p id="date24"></p><div class="decimal"><div><strong id="decimalHours">–</strong><span>Dezimalstunden (24 h)</span></div><div><strong id="decimalDay">–</strong><span>Dezimalzeit (10 h/Tag)</span></div></div></div>
+</section>
+<section class="clock" id="cSand" hidden aria-label="Sanduhren">
+<div><p class="eyebrow">02 / Tempus</p><h1>Der Sand der Zeit</h1><p class="sub">Drei Gefässe · ein gemeinsamer Moment</p></div>
+<div class="sands" id="sands"></div><div class="sand-time"><div class="digital" id="sandDigits">–:–:–</div><p class="sub">Restzeit bis zum nächsten Tag, zur Stunde und Minute</p></div>
+</section>
+<section class="clock" id="cSun" hidden aria-label="Sonnenuhr">
+<div><p class="eyebrow">03 / Solarium</p><h1 id="sunTitle">Die Sonnenuhr</h1><p class="sub" id="locationLabel">Beispielstandort Zürich</p></div>
+<svg id="solarDial" class="figure" viewBox="0 0 340 340" role="img" aria-label="Sonnenstand und Schatten in einem Himmelsrichtungs-Zifferblatt">
+<defs><radialGradient id="solarFace"><stop stop-color="#34515c"/><stop offset="1" stop-color="#101d24"/></radialGradient><radialGradient id="nightFace"><stop stop-color="#1e402c"/><stop offset="1" stop-color="#071b10"/></radialGradient><radialGradient id="sunGlow"><stop stop-color="#fff5c4"/><stop offset=".32" stop-color="#ffd276"/><stop offset="1" stop-color="#ffd276" stop-opacity="0"/></radialGradient><linearGradient id="shadowColor"><stop stop-color="#0a1118" stop-opacity=".9"/><stop offset="1" stop-color="#0a1118" stop-opacity=".5"/></linearGradient><filter id="beamGlow"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="solarClip"><circle cx="170" cy="170" r="143"/></clipPath></defs>
+<circle cx="170" cy="170" r="165" fill="#091518" stroke="currentColor" stroke-opacity=".25"/><circle id="solarBg" cx="170" cy="170" r="145" fill="url(#solarFace)" stroke="currentColor" stroke-opacity=".45"/>
+<g id="solarGrid" fill="none" stroke="currentColor" stroke-opacity=".16"><circle cx="170" cy="170" r="98"/><circle cx="170" cy="170" r="49"/><path d="M170 25 V315 M25 170 H315"/></g>
+<g id="solarTicks"></g>
+<g id="dialHours" stroke="currentColor" fill="currentColor"></g>
+<g clip-path="url(#solarClip)">
+<g id="dayArt"><path id="shadow" fill="url(#shadowColor)"/><line id="sunRay" stroke="#f5cb7b" stroke-opacity=".5" stroke-dasharray="3 5"/><g id="sunMark"><circle r="24" fill="url(#sunGlow)"/><circle r="7.5" fill="#ffe29b" stroke="#fff7ca" stroke-width="1.5"/></g></g>
+<g id="nightArt" hidden><path id="beamWide" fill="#81fc9c" opacity=".35" filter="url(#beamGlow)"/><path id="beam" fill="#88f7a4" opacity=".65"/><line id="nightRay" stroke="#c3ffc2" stroke-dasharray="3 5" stroke-width="1.5"/><circle id="nightDot" r="4.5" fill="#c1ffad"/></g>
+<line id="gnomon" x1="170" y1="170" stroke="#dbc38a" stroke-width="5" stroke-linecap="round"/><circle id="gnomonTip" r="4" fill="#fff1c4"/><circle cx="170" cy="170" r="3.5" fill="#e8cd92"/>
+</g>
+
+</svg>
+<div class="solar-values"><div><strong id="altValue">–</strong><span>Sonnenhöhe</span></div><div><strong id="azValue">–</strong><span>Azimut</span></div><div><strong id="solarTime">–</strong><span>Wahre Sonnenzeit</span></div></div>
+<div class="alignment"><strong id="orientText"></strong><p id="orientDetail"></p><p id="shadowDetail"></p><p id="compassStatus"></p></div>
+<div class="solar-actions"><button id="locBtn">⌖ Standort</button><button id="compassBtn" aria-pressed="false">Kompass</button></div>
+</section>
+</main>
+<nav id="dots" aria-label="Uhr wählen"><button data-clock="0" aria-label="24-Stunden-Uhr" aria-pressed="true"><span class="symbol">◷</span>24 Stunden</button><button data-clock="1" aria-label="Sanduhren" aria-pressed="false"><span class="symbol">⌛</span>Sand</button><button data-clock="2" aria-label="Sonnenuhr" aria-pressed="false"><span class="symbol">☼</span>Sonne</button></nav>
 <p id="feedback" role="status" hidden></p>
+<dialog id="locationDialog"><h2>Standort der Sonnenuhr</h2><p>Der Sonnenstand wird auf deinem Gerät berechnet. Keine Standortdaten werden übertragen.</p><div class="row"><button id="gpsBtn" type="button" class="primary">GPS verwenden</button><button id="zurichBtn" type="button">Zürich (Beispiel)</button></div><form id="locationForm"><label>Breitengrad (−90 bis 90)<input id="lat" type="number" min="-90" max="90" step="any" required inputmode="decimal"></label><label>Längengrad (−180 bis 180)<input id="lon" type="number" min="-180" max="180" step="any" required inputmode="decimal"></label><div class="row"><button class="primary" type="submit">Übernehmen</button><button id="locClose" type="button">Schliessen</button></div></form><p id="locationError" role="status"></p></dialog>
 <script>
 (() => {
-  const clocks = [document.getElementById('cWord'), document.getElementById('cColor'), document.getElementById('cSand')];
-  const dots = document.querySelectorAll('#dots button');
-  let idx = 0;
-
-  const HOURS = ['zwölfi', 'eis', 'zwöi', 'drü', 'vieri', 'füüfi', 'sächsi', 'sibni', 'achti', 'nüni', 'zääni', 'elfi'];
-  function wordClock(h, m) {
-    const rounded = Math.round(m / 5) * 5;
-    const hh = (h + Math.floor(rounded / 60)) % 12, next = (hh + 1) % 12;
-    const mm = rounded % 60;
-    const H = a => HOURS[a];
-    if (mm === 0) return 'ES ISCH ' + H(hh).toUpperCase() + ' UHR';
-    if (mm === 30) return 'ES ISCH HALBI ' + H(next).toUpperCase();
-    if (mm === 15) return 'ES ISCH VIERTEL AB ' + H(hh).toUpperCase();
-    if (mm === 45) return 'ES ISCH VIERTEL VOR ' + H(next).toUpperCase();
-    if (mm === 25) return 'ES ISCH FÜÜF VOR HALBI ' + H(next).toUpperCase();
-    if (mm === 35) return 'ES ISCH FÜÜF AB HALBI ' + H(next).toUpperCase();
-    if (mm === 40) return 'ES ISCH ZWÄNZG VOR ' + H(next).toUpperCase();
-    if (mm === 20) return 'ES ISCH ZWÄNZG AB ' + H(hh).toUpperCase();
-    if (mm === 50) return 'ES ISCH ZÄÄ VOR ' + H(next).toUpperCase();
-    if (mm === 10) return 'ES ISCH ZÄÄ AB ' + H(hh).toUpperCase();
-    if (mm === 55) return 'ES ISCH FÜÜF VOR ' + H(next).toUpperCase();
-    return 'ES ISCH FÜÜF AB ' + H(hh).toUpperCase();
+'use strict';
+/* MATH-START */
+const mod=(x,n)=>((x%n)+n)%n, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
+const pad=x=>String(Math.floor(x)).padStart(2,'0');
+function timeParts(d){
+  const second=d.getSeconds()+d.getMilliseconds()/1000, minute=d.getMinutes()+second/60, hour=d.getHours()+minute/60;
+  const start=new Date(d.getFullYear(),d.getMonth(),d.getDate()),end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  return {second,minute,hour,day:clamp((d-start)/(end-start),0,1),remainingDay:(end-d)/1000};
+}
+function decimalTime(hour){const ticks=Math.min(99999,Math.floor(hour/24*100000));return pad(Math.floor(ticks/10000))+':'+pad(Math.floor(ticks/100)%100)+':'+pad(ticks%100);}
+function solarPosition(date,lat,lon){
+  const d=date.getTime()/86400000+2440587.5-2451545;
+  const M=rad(mod(357.529+0.98560028*d,360));
+  const L=rad(mod(280.459+0.98564736*d+1.915*Math.sin(M)+.020*Math.sin(2*M),360));
+  const eps=rad(23.439-.00000036*d);
+  const ra=Math.atan2(Math.cos(eps)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(eps)*Math.sin(L));
+  const H=rad(mod(280.46061837+360.98564736629*d+lon-deg(ra)+180,360)-180),p=rad(lat);
+  const alt=deg(Math.asin(clamp(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H),-1,1)));
+  const az=mod(deg(Math.atan2(-Math.sin(H)*Math.cos(dec),Math.sin(dec)*Math.cos(p)-Math.cos(dec)*Math.sin(p)*Math.cos(H))),360);
+  return {alt,az,solarHour:mod(12+deg(H)/15,24),declination:deg(dec)};
+}
+function orientation(lat){return {north:lat>=0,pole:lat>=0?0:180,equator:lat>=0?180:0,vertical:Math.abs(lat)<5};}
+function shadowVector(lat,alt,az,gnomonLength=33){
+  if(alt<=0)return null;
+  const o=orientation(lat),tilt=o.vertical?90:Math.abs(lat);
+  const horizontal=gnomonLength*Math.cos(rad(tilt)),height=gnomonLength*Math.sin(rad(tilt)),length=height/Math.tan(rad(alt));
+  const pole=rad(o.pole),back=rad(az+180);
+  return {east:horizontal*Math.sin(pole)+length*Math.sin(back),north:horizontal*Math.cos(pole)+length*Math.cos(back),length,height,horizontal};
+}
+function hourBearing(lat,hour){
+  if(Math.abs(lat)<5)return null;
+  const H=rad((hour-12)*15),angle=deg(Math.atan2(Math.sin(rad(Math.abs(lat)))*Math.sin(H),Math.cos(H)));
+  return mod(orientation(lat).pole+(lat>=0?angle:-angle),360);
+}
+/* MATH-END */
+const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+const el=(name,attrs,parent)=>{const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(parent)parent.append(node);return node;};
+const polar=(a,r)=>[170+Math.sin(rad(a))*r,170-Math.cos(rad(a))*r];
+function line(parent,a,r1,r2,attrs){const [x1,y1]=polar(a,r1),[x2,y2]=polar(a,r2);return el('line',{x1,y1,x2,y2,...attrs},parent);}
+function label(parent,a,r,value,attrs){const [x,y]=polar(a,r);const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',...attrs},parent);t.textContent=value;return t;}
+for(let h=0;h<24;h++){line($('hourTicks'),h*15,139,146,{stroke:'#d9c391','stroke-width':h%6===0?2:1});label($('hourTicks'),h*15,128,pad(h),{fill:h%6===0?'#f7dca4':'#d8ddd8','font-size':h%6===0?13:10,'font-weight':h%6===0?650:400});}
+for(let m=0;m<60;m++)line($('minTicks'),m*6,m%5===0?103:108,113,{stroke:'#afbec1','stroke-opacity':m%5===0?.8:.35,'stroke-width':m%5===0?1.5:.7});
+const svgGlass=(id)=>`<svg viewBox="0 0 150 240" role="img" aria-label="Sanduhr"><defs><linearGradient id="g${id}"><stop stop-color="#e0d6c6" stop-opacity=".15"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".78" stop-color="#f9ead1" stop-opacity=".12"/><stop offset="1" stop-color="#c8bba8" stop-opacity=".25"/></linearGradient><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4db9b"/><stop offset="1" stop-color="#b87b3e"/></linearGradient><linearGradient id="b${id}"><stop stop-color="#5e4128"/><stop offset=".25" stop-color="#d5ad71"/><stop offset=".65" stop-color="#9e7445"/><stop offset="1" stop-color="#5e4128"/></linearGradient><pattern id="grain${id}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="2" r=".48" fill="#795129" opacity=".35"/><circle cx="3.8" cy="4" r=".55" fill="#ffebbe" opacity=".65"/></pattern><clipPath id="clip${id}"><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z"/></clipPath></defs><rect x="17" y="18" width="116" height="204" rx="14" fill="#f5dfaf" opacity=".025"/><path d="M26 24 H124 C124 74 99 91 79 115 Q75 120 79 125 C99 149 124 166 124 216 H26 C26 166 51 149 71 125 Q75 120 71 115 C51 91 26 74 26 24Z" fill="url(#g${id})" stroke="#e8dec9" stroke-opacity=".6" stroke-width="1.6"/><g clip-path="url(#clip${id})"><path id="top${id}" fill="url(#s${id})"/><path id="bottom${id}" fill="url(#s${id})"/><path id="textureTop${id}" fill="url(#grain${id})"/><path id="textureBottom${id}" fill="url(#grain${id})"/><path id="stream${id}" d="M75 118V213" stroke="#f5d291" stroke-width="1.15" stroke-dasharray="1 3"/><path d="M33 35 C35 76 53 93 66 110 M33 205 C35 169 55 151 66 132" stroke="#fff7e1" stroke-width="2.5" fill="none" opacity=".24" stroke-linecap="round"/></g><path d="M14 20H136 M14 220H136" stroke="#ecd2a5" stroke-opacity=".5" stroke-width="2"/><rect x="10" y="11" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="10" y="216" width="130" height="13" rx="4" fill="url(#b${id})"/><rect x="15" y="9" width="120" height="3" rx="1.5" fill="#ebc68a"/><rect x="15" y="229" width="120" height="3" rx="1.5" fill="#5b3c26"/></svg>`;
+for(const [i,name] of ['Tag','Stunde','Minute'].entries()){const fig=document.createElement('figure');fig.className='glass';fig.innerHTML=svgGlass(i)+`<figcaption><span class="name">${name}</span><span class="left" id="remain${i}">–</span><span class="progress" id="progress${i}">–</span></figcaption>`;$('sands').append(fig);}
+function formatDuration(s){s=Math.max(0,Math.ceil(s));return s>=3600?pad(s/3600)+':'+pad(s%3600/60)+':'+pad(s%60):pad(s/60)+':'+pad(s%60);}
+// Cross-section volume approximated by the tapered glass profile, not a linear fill height.
+function sandLevel(f){return Math.sqrt(clamp(f,0,1));}
+function renderSand(i,f,remaining,seconds){
+  const up=120-96*sandLevel(1-f),down=216-96*(1-Math.sqrt(1-clamp(f,0,1)));
+  const peak=Math.min(9,96*f,96*(1-f));
+  const a=`M15 ${up} Q75 ${up+3} 135 ${up} V120 H15Z`;
+  const b=`M15 ${down+peak/2} Q50 ${down+peak/2} 75 ${down-peak} Q100 ${down+peak/2} 135 ${down+peak/2} V218 H15Z`;
+  for(const name of ['top','textureTop'])$(name+i).setAttribute('d',f===1?'':a);
+  for(const name of ['bottom','textureBottom'])$(name+i).setAttribute('d',f===0?'':b);
+  $('stream'+i).setAttribute('d',`M75 118V${Math.max(121,down-peak)}`);$('stream'+i).setAttribute('stroke-dashoffset',String(-seconds*9));
+  $('remain'+i).textContent=formatDuration(remaining);$('progress'+i).textContent=Math.floor(f*100)+' % vergangen';
+}
+const defaultLocation={lat:47.3769,lon:8.5417,name:'Zürich · Beispielstandort'};
+let locationState=defaultLocation;
+try{const saved=JSON.parse(localStorage.getItem('oddClocksLocationV1'));if(saved&&Number.isFinite(saved.lat)&&Math.abs(saved.lat)<=90&&Number.isFinite(saved.lon)&&Math.abs(saved.lon)<=180)locationState={lat:saved.lat,lon:saved.lon,name:typeof saved.name==='string'?saved.name.slice(0,60):'Eigener Standort'};}catch{}
+let heading=null,compassEnabled=false,compassPending=false,compassSource='',sensorTimer=null,night=false,lastSolar=0;
+const compassNames=['N','NO','O','SO','S','SW','W','NW'];
+const cardinal=a=>compassNames[Math.round(mod(a,360)/45)%8];
+const formatAngle=a=>Math.round(a*10)/10+'°';
+function updateSolar(d){
+  const {lat,lon,name}=locationState,s=solarPosition(d,lat,lon),o=orientation(lat);
+  night=s.alt<=0;document.body.classList.toggle('night',night);
+  $('solarBg').setAttribute('fill',night?'url(#nightFace)':'url(#solarFace)');$('dayArt').toggleAttribute('hidden',night);$('nightArt').toggleAttribute('hidden',!night);
+  $('sunTitle').textContent=night?'Die Uhr der Nacht':'Die Sonnenuhr';
+  $('locationLabel').textContent=name+' · '+Math.abs(lat).toFixed(2)+'° '+(lat>=0?'N':'S')+' · '+Math.abs(lon).toFixed(2)+'° '+(lon>=0?'O':'W');
+  const top=compassEnabled&&heading!==null?heading:o.equator;
+  const rel=a=>mod(a-top,360);
+  $('solarTicks').replaceChildren();
+  for(let i=0;i<36;i++)line($('solarTicks'),i*10,145,i%9===0?150:148,{stroke:'currentColor','stroke-opacity':i%9===0?.8:.25,'stroke-width':i%9===0?1.6:.75});
+  for(let i=0;i<8;i++)label($('solarTicks'),rel(i*45),156,compassNames[i],{fill:i%4===0?'var(--accent)':'currentColor','font-size':i%2===0?10:7,'font-weight':i%2===0?700:400});
+  $('dialHours').replaceChildren();
+  // Solar-hour markings refer to true local solar time, not the civil time zone.
+  for(let h=4;h<=20;h++){const a=hourBearing(lat,h);if(a===null)break;line($('dialHours'),rel(a),113,124,{'stroke-opacity':.45,'stroke-width':1});if(h%2===0)label($('dialHours'),rel(a),106,pad(h),{'font-size':8,stroke:'none',opacity:.8});}
+  const tipR=o.vertical?0:33*Math.cos(rad(Math.abs(lat))),[tx,ty]=polar(rel(o.pole),tipR);
+  $('gnomon').setAttribute('x2',tx);$('gnomon').setAttribute('y2',ty);$('gnomonTip').setAttribute('cx',tx);$('gnomonTip').setAttribute('cy',ty);
+  const [sx,sy]=polar(rel(s.az),clamp((90-s.alt)/90,0,1)*139);
+  $('sunMark').setAttribute('transform',`translate(${sx} ${sy})`);
+  for(const [k,v] of Object.entries({x1:tx,y1:ty,x2:sx,y2:sy}))$('sunRay').setAttribute(k,v);
+  const sh=shadowVector(lat,s.alt,s.az);
+  if(sh){
+    const length=Math.hypot(sh.east,sh.north),a=mod(deg(Math.atan2(sh.east,sh.north)),360),[ex,ey]=polar(rel(a),Math.min(142,length));
+    const [bx,by]=polar(rel(a)+90,4),[cx,cy]=polar(rel(a)-90,4);
+    $('shadow').setAttribute('d',`M${bx} ${by} L${cx} ${cy} L${ex} ${ey}Z`);
+    $('shadowDetail').textContent='Schatten '+cardinal(a)+' · '+(length/sh.height).toFixed(1)+' × Stabhöhe'+(length>142?' (am Rand begrenzt)':'')+'.';
+  }else{
+    const a=rel(s.az),[ex,ey]=polar(a,141),[ax,ay]=polar(a-5,141),[bx,by]=polar(a+5,141);
+    const beam=`M170 170 L${ax} ${ay} L${bx} ${by}Z`;$('beam').setAttribute('d',beam);$('beamWide').setAttribute('d',beam);
+    for(const [k,v] of Object.entries({x1:170,y1:170,x2:ex,y2:ey}))$('nightRay').setAttribute(k,v);
+    $('nightDot').setAttribute('cx',ex);$('nightDot').setAttribute('cy',ey);
+    $('shadowDetail').textContent='Nachtmodus: grüner Richtungsstrahl zur Sonne unter dem Horizont (kein echter Schatten).';
   }
-
-  function pad2(x) { return String(x).padStart(2, '0'); }
-  function tick() {
-    const d = new Date();
-    const h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
-    document.getElementById('phrase').textContent = wordClock(h, m);
-    document.getElementById('wordDigits').textContent = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
-    // Farbuhr: Stunde = Farbton, Minute = Sättigung, Sekunde = Helligkeit
-    const hue = (h % 12) * 30 + m / 2;
-    const sat = 45 + (m / 60) * 40;
-    const lig = 22 + (s / 60) * 18;
-    document.getElementById('cColor').style.background = 'hsl(' + hue + ',' + sat + '%,' + lig + '%)';
-    document.getElementById('colorTime').textContent = pad2(h) + ':' + pad2(m);
-    // Sanduhr: Balken füllt sich über die Stunde
-    document.getElementById('sandFill').style.height = ((m * 60 + s) / 3600 * 100) + '%';
-    document.getElementById('sandTime').textContent = pad2(h) + ':' + pad2(m);
-    // Dots aktualisieren
-    clocks.forEach((c, i) => c.classList.toggle('on', i === idx));
-    dots.forEach((d, i) => d.setAttribute('aria-pressed', String(i === idx)));
+  $('altValue').textContent=formatAngle(s.alt);$('azValue').textContent=mod(Math.round(s.az),360)+'° '+cardinal(s.az);
+  $('solarTime').textContent=pad(s.solarHour)+':'+pad(Math.floor(s.solarHour%1*60));
+  $('orientText').textContent=(o.north?'Nordhalbkugel':'Südhalbkugel')+' · Oberkante nach '+(o.north?'Süden':'Norden');
+  $('orientDetail').textContent=o.vertical?'Äquatornähe: senkrechter Schattenstab.': 'Polstab nach geografisch '+(o.north?'Nord':'Süd')+' · Neigung '+Math.abs(lat).toFixed(1)+'° über dem Horizont.';
+  if(compassEnabled&&heading!==null){const delta=mod(o.equator-heading+180,360)-180;$('compassStatus').textContent=Math.abs(delta)<8?'✓ Ausgerichtet · '+compassSource:Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' drehen · '+compassSource;}
+  else $('compassStatus').textContent=compassEnabled?'Warte auf Kompassdaten …':'Feste Kompassansicht · geografische Richtungen';
+}
+const clocks=[$('cDial'),$('cSand'),$('cSun')],ids=['dial','sand','sun'],buttons=[...document.querySelectorAll('#dots button')];
+let idx=0,lastSecond=-1,raf=null,lastSand=0;
+function tick(now=performance.now()){
+  const d=new Date(),t=timeParts(d);
+  if(d.getSeconds()!==lastSecond){
+    lastSecond=d.getSeconds();const digits=pad(t.hour)+':'+pad(t.minute)+':'+pad(t.second);
+    $('digits24').textContent=digits;$('sandDigits').textContent=digits;
+    $('date24').textContent=d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    $('decimalHours').textContent=t.hour.toFixed(3).replace('.',',')+' h';$('decimalDay').textContent=decimalTime(t.hour);
   }
-  setInterval(tick, 1000); tick();
-
-  function select(index) { idx = (index + clocks.length) % clocks.length; tick(); }
-  dots.forEach((dot, index) => dot.addEventListener('click', () => select(index)));
-  let gesture = null;
-  for (const clock of clocks) {
-    clock.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      gesture = { id:e.pointerId, x:e.clientX, y:e.clientY };
-      clock.setPointerCapture(e.pointerId);
-    });
-    clock.addEventListener('pointerup', e => {
-      if (gesture?.id !== e.pointerId) return;
-      const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
-      gesture = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) select(idx + (dx < 0 ? 1 : -1));
-    });
-    clock.addEventListener('lostpointercapture', e => { if (gesture?.id === e.pointerId) gesture = null; });
-  }
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') select(idx + 1);
-    if (e.key === 'ArrowLeft') select(idx - 1);
-  });
-  const fs = document.getElementById('fsBtn'), wake = document.getElementById('wlBtn');
-  const feedback = document.getElementById('feedback'), hide = document.getElementById('hideBtn');
-  function message(text) { feedback.hidden = !text; feedback.textContent = text; }
-  hide.onclick = () => {
-    const hidden = document.body.classList.toggle('quiet');
-    hide.setAttribute('aria-expanded', String(!hidden));
-    hide.setAttribute('aria-label', hidden ? 'Bedienung einblenden' : 'Bedienung ausblenden');
-    if (hidden) message('');
-  };
-  fs.onclick = async () => {
-    message('');
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-      else message('Dieser Browser bietet kein Vollbild für diese Web-App.');
-    } catch { message('Vollbild konnte nicht aktiviert werden.'); }
-  };
-  document.addEventListener('fullscreenchange', () => { fs.textContent = document.fullscreenElement ? 'Vollbild verlassen' : 'Vollbild'; });
-  let lock = null, wantsLock = false, pending = false;
-  function renderLock() { wake.setAttribute('aria-pressed', String(wantsLock)); wake.textContent = wantsLock ? 'Bildschirm bleibt an' : 'Bildschirm an'; }
-  async function keepAwake() {
-    if (!wantsLock || lock || pending || document.hidden) return;
-    pending = true;
-    try {
-      lock = await navigator.wakeLock.request('screen');
-      const current = lock;
-      current.addEventListener('release', () => { if (lock === current) lock = null; });
-      if (!wantsLock) await current.release();
-    } catch { wantsLock = false; renderLock(); message('Die automatische Bildschirmsperre lässt sich hier nicht verhindern.'); }
-    finally { pending = false; }
-  }
-  wake.onclick = async () => {
-    message('');
-    wantsLock = !wantsLock;
-    renderLock();
-    if (wantsLock) await keepAwake();
-    else if (lock) await lock.release().catch(() => {});
-  };
-  document.addEventListener('visibilitychange', keepAwake);
+  if(idx===0){$('hHand').setAttribute('transform',`rotate(${t.hour*15} 170 170)`);$('mHand').setAttribute('transform',`rotate(${t.minute*6} 170 170)`);$('sHand').setAttribute('transform',`rotate(${t.second*6} 170 170)`);}
+  if(idx===1&&(now-lastSand>45||lastSand===0)){lastSand=now;renderSand(0,t.day,t.remainingDay,t.second);renderSand(1,t.minute/60,3600-t.minute*60,t.second);renderSand(2,t.second/60,60-t.second,t.second);}
+  if(idx===2&&(now-lastSolar>500||lastSolar===0)){updateSolar(d);lastSolar=now;}
+}
+function frame(now){tick(now);raf=requestAnimationFrame(frame);}
+function select(i){idx=mod(i,3);document.body.dataset.clock=ids[idx];clocks.forEach((c,j)=>c.hidden=j!==idx);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===idx)));lastSolar=0;lastSand=0;tick();}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));
+let gesture=null;
+$('stage').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('button,input,dialog'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
+$('stage').addEventListener('pointerup',e=>{if(gesture?.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)select(idx+(dx<0?1:-1));});
+$('stage').addEventListener('pointercancel',()=>gesture=null);
+document.addEventListener('keydown',e=>{if($('locationDialog').open||e.target.matches('input'))return;if(e.key==='ArrowRight')select(idx+1);if(e.key==='ArrowLeft')select(idx-1);});
+let feedbackTimer;function message(s){clearTimeout(feedbackTimer);$('feedback').textContent=s;$('feedback').hidden=!s;if(s)feedbackTimer=setTimeout(()=>$('feedback').hidden=true,6500);}
+$('hideBtn').onclick=()=>{const quiet=document.body.classList.toggle('quiet');$('hideBtn').setAttribute('aria-expanded',String(!quiet));$('hideBtn').setAttribute('aria-label',quiet?'Bedienung einblenden':'Bedienung ausblenden');};
+$('fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else message('Vollbild ist in diesem Browser nicht verfügbar.');}catch{message('Vollbild konnte nicht aktiviert werden.');}};
+document.addEventListener('fullscreenchange',()=>$('fsBtn').setAttribute('aria-label',document.fullscreenElement?'Vollbild verlassen':'Vollbild'));
+let lock=null,wantsLock=false,pending=false;
+function renderLock(){$('wlBtn').setAttribute('aria-pressed',String(wantsLock));$('wlBtn').textContent=wantsLock?'◉ An':'◉ Aus';}
+async function keepAwake(){if(!wantsLock||lock||pending||document.hidden)return;pending=true;try{if(!navigator.wakeLock)throw Error();const current=await navigator.wakeLock.request('screen');lock=current;current.addEventListener('release',()=>{if(lock===current)lock=null;});if(!wantsLock)await current.release();}catch{wantsLock=false;renderLock();message('Die Bildschirmsperre kann hier nicht verhindert werden.');}finally{pending=false;}}
+$('wlBtn').onclick=async()=>{wantsLock=!wantsLock;renderLock();if(wantsLock)await keepAwake();else if(lock)await lock.release().catch(()=>{});};renderLock();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf!==null)cancelAnimationFrame(raf);raf=null;}else{if(raf===null)raf=requestAnimationFrame(frame);keepAwake();}});
+let gpsGeneration=0;
+function setLocation(lat,lon,name){gpsGeneration++;locationState={lat,lon,name};try{localStorage.setItem('oddClocksLocationV1',JSON.stringify(locationState));}catch{message('Standort konnte nicht dauerhaft gespeichert werden.');}lastSolar=0;tick();}
+$('locBtn').onclick=()=>{$('lat').value=locationState.lat;$('lon').value=locationState.lon;$('locationError').textContent='';$('locationDialog').showModal();};
+$('locClose').onclick=()=>$('locationDialog').close();
+$('locationDialog').addEventListener('close',()=>gpsGeneration++);
+$('zurichBtn').onclick=()=>{setLocation(defaultLocation.lat,defaultLocation.lon,defaultLocation.name);$('locationDialog').close();};
+$('locationForm').onsubmit=e=>{e.preventDefault();const lat=$('lat').valueAsNumber,lon=$('lon').valueAsNumber;if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){$('locationError').textContent='Bitte gültige Koordinaten eingeben.';return;}setLocation(lat,lon,'Eigener Standort');$('locationDialog').close();};
+let gpsBusy=false;
+$('gpsBtn').onclick=()=>{if(gpsBusy)return;if(!navigator.geolocation){$('locationError').textContent='GPS ist nicht verfügbar. Gib Koordinaten ein.';return;}const generation=++gpsGeneration;gpsBusy=true;$('gpsBtn').disabled=true;$('locationError').textContent='Standort wird ermittelt …';
+navigator.geolocation.getCurrentPosition(p=>{gpsBusy=false;$('gpsBtn').disabled=false;if(generation!==gpsGeneration)return;setLocation(p.coords.latitude,p.coords.longitude,'GPS-Standort');$('locationDialog').close();},err=>{gpsBusy=false;$('gpsBtn').disabled=false;if(generation!==gpsGeneration)return;$('locationError').textContent=err.code===1?'Standort verweigert. Gib die Koordinaten manuell ein.':'Standort nicht verfügbar. Erneut versuchen oder Koordinaten eingeben.';},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});};
+function setHeading(value,source){if(!compassEnabled||!Number.isFinite(value))return;heading=mod(value+(screen.orientation?.angle??window.orientation??0),360);compassSource=source;clearTimeout(sensorTimer);}
+function compassEvent(e){if(Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0)setHeading(e.webkitCompassHeading,'Magnetkompass (ca.)');else if((e.absolute||e.type==='deviceorientationabsolute')&&Number.isFinite(e.alpha))setHeading(360-e.alpha,'Gerätekompass (ca.)');}
+function stopCompass(){compassEnabled=false;heading=null;clearTimeout(sensorTimer);window.removeEventListener('deviceorientationabsolute',compassEvent);window.removeEventListener('deviceorientation',compassEvent);$('compassBtn').setAttribute('aria-pressed','false');lastSolar=0;}
+$('compassBtn').onclick=async()=>{if(compassEnabled){stopCompass();return;}if(compassPending)return;compassPending=true;try{if(!window.DeviceOrientationEvent)throw Error();if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error();compassEnabled=true;$('compassBtn').setAttribute('aria-pressed','true');window.addEventListener('deviceorientationabsolute',compassEvent);window.addEventListener('deviceorientation',compassEvent);sensorTimer=setTimeout(()=>{if(heading===null){stopCompass();message('Kein absoluter Kompass verfügbar. Die feste Ausrichtung bleibt aktiv.');}},5000);lastSolar=0;}catch{stopCompass();message('Kompass nicht verfügbar oder verweigert. Feste Himmelsrichtung bleibt aktiv.');}finally{compassPending=false;}};
+select(0);raf=requestAnimationFrame(frame);
 })();
 </script>
 </body>
