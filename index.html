@@ -92,10 +92,11 @@ svg text{font-family:system-ui,sans-serif;user-select:none}
 <line id="gnomon" x1="170" y1="170" stroke="#dbc38a" stroke-width="5" stroke-linecap="round"/><circle id="gnomonTip" r="4" fill="#fff1c4"/><circle cx="170" cy="170" r="3.5" fill="#e8cd92"/>
 </g>
 
+<path id="readMark" d="M170 46 L163 33 L177 33Z" fill="var(--accent)" stroke="#0008"/>
 </svg>
 <div class="solar-values"><div><strong id="altValue">–</strong><span>Sonnenhöhe</span></div><div><strong id="azValue">–</strong><span>Azimut</span></div><div><strong id="solarTime">–</strong><span>Wahre Sonnenzeit</span></div></div>
 <div class="alignment"><strong id="orientText"></strong><p id="orientDetail"></p><p id="shadowDetail"></p><p id="compassStatus"></p></div>
-<div class="solar-actions"><button id="locBtn">⌖ Standort</button><button id="compassBtn" aria-pressed="false">Kompass</button></div>
+<div class="solar-actions"><button id="locBtn">⌖ Standort</button><button id="compassBtn" aria-pressed="false">Kompass</button><button id="alignBtn" aria-pressed="false">Ausgerichtet</button></div>
 </section>
 <section class="clock" id="cDec" hidden aria-label="Dezimaluhr">
 <div><p class="eyebrow">04 / Dezimal</p><h1>Zehn Stunden</h1><p class="sub">1 Tag = 10 Std. · 100 Min. · 100 Sek.</p></div>
@@ -192,7 +193,7 @@ function renderSand(i,f,remaining,seconds){
 const defaultLocation={lat:47.3769,lon:8.5417,name:'Zürich · Beispielstandort'};
 let locationState=defaultLocation;
 try{const saved=JSON.parse(localStorage.getItem('oddClocksLocationV1'));if(saved&&Number.isFinite(saved.lat)&&Math.abs(saved.lat)<=90&&Number.isFinite(saved.lon)&&Math.abs(saved.lon)<=180)locationState={lat:saved.lat,lon:saved.lon,name:typeof saved.name==='string'?saved.name.slice(0,60):'Eigener Standort'};}catch{}
-let heading=null,compassEnabled=false,compassPending=false,compassSource='',sensorTimer=null,night=false,lastSolar=0;
+let manualAligned=false,heading=null,compassEnabled=false,compassPending=false,compassSource='',sensorTimer=null,night=false,lastSolar=0;
 const compassNames=['N','NO','O','SO','S','SW','W','NW'];
 const cardinal=a=>compassNames[Math.round(mod(a,360)/45)%8];
 const formatAngle=a=>Math.round(a*10)/10+'°';
@@ -202,20 +203,24 @@ function updateSolar(d){
   $('solarBg').setAttribute('fill',night?'url(#nightFace)':'url(#solarFace)');$('dayArt').toggleAttribute('hidden',night);$('nightArt').toggleAttribute('hidden',!night);
   $('sunTitle').textContent=night?'Die Uhr der Nacht':'Die Sonnenuhr';
   $('locationLabel').textContent=name+' · '+Math.abs(lat).toFixed(2)+'° '+(lat>=0?'N':'S')+' · '+Math.abs(lon).toFixed(2)+'° '+(lon>=0?'O':'W');
-  const top=compassEnabled&&heading!==null?heading:o.equator;
-  const rel=a=>mod(a-top,360);
+  const sh=shadowVector(lat,s.alt,s.az);
+  // Der Schatten (nachts: der Strahl zur Sonne) liegt auf dem Bildschirm immer oben. Die Skala dreht sich darunter.
+  const ref=sh?mod(deg(Math.atan2(sh.east,sh.north)),360):s.az;
+  const rel=a=>mod(a-ref,360);
+  const hasCompass=compassEnabled&&heading!==null,delta=hasCompass?mod(o.equator-heading+180,360)-180:0;
+  // Die Uhrzeit ist nur lesbar, wenn das Gerät ausgerichtet ist (Kompass ±8° oder manuell bestätigt).
+  const aligned=hasCompass?Math.abs(delta)<8:manualAligned;
   $('solarTicks').replaceChildren();
   for(let i=0;i<36;i++)line($('solarTicks'),i*10,145,i%9===0?150:148,{stroke:'currentColor','stroke-opacity':i%9===0?.8:.25,'stroke-width':i%9===0?1.6:.75});
   for(let i=0;i<8;i++)label($('solarTicks'),rel(i*45),156,compassNames[i],{fill:i%4===0?'var(--accent)':'currentColor','font-size':i%2===0?10:7,'font-weight':i%2===0?700:400});
   $('dialHours').replaceChildren();
   // Solar-hour markings refer to true local solar time, not the civil time zone.
-  for(let h=4;h<=20;h++){const a=hourBearing(lat,h);if(a===null)break;line($('dialHours'),rel(a),113,124,{'stroke-opacity':.45,'stroke-width':1});if(h%2===0)label($('dialHours'),rel(a),106,pad(h),{'font-size':8,stroke:'none',opacity:.8});}
+  for(let h=4;h<=20;h++){const a=hourBearing(lat,h);if(a===null)break;line($('dialHours'),rel(a),113,124,{'stroke-opacity':.45,'stroke-width':1});if(aligned&&h%2===0)label($('dialHours'),rel(a),106,pad(h),{'font-size':8,stroke:'none',opacity:.8});}
   const tipR=o.vertical?0:33*Math.cos(rad(Math.abs(lat))),[tx,ty]=polar(rel(o.pole),tipR);
   $('gnomon').setAttribute('x2',tx);$('gnomon').setAttribute('y2',ty);$('gnomonTip').setAttribute('cx',tx);$('gnomonTip').setAttribute('cy',ty);
   const [sx,sy]=polar(rel(s.az),clamp((90-s.alt)/90,0,1)*139);
   $('sunMark').setAttribute('transform',`translate(${sx} ${sy})`);
   for(const [k,v] of Object.entries({x1:tx,y1:ty,x2:sx,y2:sy}))$('sunRay').setAttribute(k,v);
-  const sh=shadowVector(lat,s.alt,s.az);
   if(sh){
     const length=Math.hypot(sh.east,sh.north),a=mod(deg(Math.atan2(sh.east,sh.north)),360),[ex,ey]=polar(rel(a),Math.min(142,length));
     const [bx,by]=polar(rel(a)+90,4),[cx,cy]=polar(rel(a)-90,4);
@@ -229,11 +234,13 @@ function updateSolar(d){
     $('shadowDetail').textContent='Nachtmodus: grüner Richtungsstrahl zur Sonne unter dem Horizont (kein echter Schatten).';
   }
   $('altValue').textContent=formatAngle(s.alt);$('azValue').textContent=mod(Math.round(s.az),360)+'° '+cardinal(s.az);
-  $('solarTime').textContent=pad(s.solarHour)+':'+pad(Math.floor(s.solarHour%1*60));
+  $('solarTime').textContent=aligned?pad(s.solarHour)+':'+pad(Math.floor(s.solarHour%1*60)):'–';
   $('orientText').textContent=(o.north?'Nordhalbkugel':'Südhalbkugel')+' · Oberkante nach '+(o.north?'Süden':'Norden');
   $('orientDetail').textContent=o.vertical?'Äquatornähe: senkrechter Schattenstab.': 'Polstab nach geografisch '+(o.north?'Nord':'Süd')+' · Neigung '+Math.abs(lat).toFixed(1)+'° über dem Horizont.';
-  if(compassEnabled&&heading!==null){const delta=mod(o.equator-heading+180,360)-180;$('compassStatus').textContent=Math.abs(delta)<8?'✓ Ausgerichtet · '+compassSource:Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' drehen · '+compassSource;}
-  else $('compassStatus').textContent=compassEnabled?'Warte auf Kompassdaten …':'Feste Kompassansicht · geografische Richtungen';
+  const side=o.north?'Süden':'Norden';
+  if(hasCompass)$('compassStatus').textContent=aligned?'✓ Ausgerichtet · Uhrzeit lesbar · '+compassSource:'Uhrzeit nicht lesbar · '+Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts':'links')+' drehen · '+compassSource;
+  else if(compassEnabled)$('compassStatus').textContent='Warte auf Kompassdaten …';
+  else $('compassStatus').textContent=manualAligned?'✓ Manuell als ausgerichtet bestätigt · Uhrzeit lesbar':'Uhrzeit nicht lesbar: Oberkante nach '+side+' ausrichten (Kompass oder manuell bestätigen).';
 }
 const clocks=[$('cDial'),$('cSand'),$('cSun'),$('cDec')],ids=['dial','sand','sun','dec'],buttons=[...document.querySelectorAll('#dots button')];
 let idx=0,lastSecond=-1,raf=null,lastSand=0,lastDec='';
@@ -291,6 +298,7 @@ navigator.geolocation.getCurrentPosition(p=>{gpsBusy=false;$('gpsBtn').disabled=
 function setHeading(value,source){if(!compassEnabled||!Number.isFinite(value))return;heading=mod(value+(screen.orientation?.angle??window.orientation??0),360);compassSource=source;clearTimeout(sensorTimer);}
 function compassEvent(e){if(Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0)setHeading(e.webkitCompassHeading,'Magnetkompass (ca.)');else if((e.absolute||e.type==='deviceorientationabsolute')&&Number.isFinite(e.alpha))setHeading(360-e.alpha,'Gerätekompass (ca.)');}
 function stopCompass(){compassEnabled=false;heading=null;clearTimeout(sensorTimer);window.removeEventListener('deviceorientationabsolute',compassEvent);window.removeEventListener('deviceorientation',compassEvent);$('compassBtn').setAttribute('aria-pressed','false');lastSolar=0;}
+$('alignBtn').onclick=()=>{manualAligned=!manualAligned;$('alignBtn').setAttribute('aria-pressed',String(manualAligned));lastSolar=0;tick();};
 $('compassBtn').onclick=async()=>{if(compassEnabled){stopCompass();return;}if(compassPending)return;compassPending=true;try{if(!window.DeviceOrientationEvent)throw Error();if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error();compassEnabled=true;$('compassBtn').setAttribute('aria-pressed','true');window.addEventListener('deviceorientationabsolute',compassEvent);window.addEventListener('deviceorientation',compassEvent);sensorTimer=setTimeout(()=>{if(heading===null){stopCompass();message('Kein absoluter Kompass verfügbar. Die feste Ausrichtung bleibt aktiv.');}},5000);lastSolar=0;}catch{stopCompass();message('Kompass nicht verfügbar oder verweigert. Feste Himmelsrichtung bleibt aktiv.');}finally{compassPending=false;}};
 select(0);raf=requestAnimationFrame(frame);
 })();
